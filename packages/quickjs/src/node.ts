@@ -4,7 +4,7 @@ import {
 	newVariant,
 	type QuickJSWASMModule,
 	RELEASE_SYNC,
-} from './lib/release';
+} from './release';
 
 const releaseSyncWasmModule = new WebAssembly.Module(releaseSyncWasmBuffer);
 
@@ -19,5 +19,5 @@ export function getQuickJSWASMModule(): Promise<QuickJSWASMModule> {
 	return singletonPromise;
 }
 
-export * from './lib/release';
+export * from './release';
 export { releaseSyncWasmModule };

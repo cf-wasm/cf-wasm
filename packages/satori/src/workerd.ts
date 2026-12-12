@@ -1,8 +1,12 @@
-import yogaWasmModule from './lib/yoga.wasm';
+import harfbuzzWasmModule from './lib/harfbuzz.wasm';
+import layoutWasmModule from './lib/layout.wasm';
 import { initSatori, satori } from './satori';
 
-initSatori(yogaWasmModule);
+initSatori({
+	layout: layoutWasmModule,
+	harfbuzz: harfbuzzWasmModule,
+});
 
 export default satori;
 export * from './satori';
-export { yogaWasmModule };
+export { harfbuzzWasmModule, layoutWasmModule };

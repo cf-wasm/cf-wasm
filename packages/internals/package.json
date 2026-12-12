@@ -49,6 +49,10 @@
       "types": "./dist/detect-runtime.d.ts",
       "default": "./dist/detect-runtime.js"
     },
+    "./load-wasm": {
+      "types": "./dist/load-wasm.d.ts",
+      "default": "./dist/load-wasm.js"
+    },
     "./polyfills/image-data": {
       "types": "./dist/polyfills/image-data.d.ts",
       "default": "./dist/polyfills/image-data.js"

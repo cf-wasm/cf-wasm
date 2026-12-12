@@ -17,15 +17,15 @@
     "@cf-wasm/photon": "workspace:*",
     "@cf-wasm/plugins": "workspace:*",
     "@cf-wasm/resvg": "workspace:*",
-    "nuxt": "^4.5.2",
-    "vue": "^3.5.42",
-    "vue-router": "^5.3.1"
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
-    "h3": "2.0.1-rc.31",
+    "h3": "2.1.1",
     "nitro-cloudflare-dev": "^0.2.2",
-    "nitropack": "^2.13.4",
-    "vite": "^7.3.2",
+    "nitropack": "^2.14.0",
+    "vite": "^8.4.2",
     "wrangler": "catalog:"
   }
 }

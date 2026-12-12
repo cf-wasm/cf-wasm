@@ -1,5 +1,7 @@
+import { loadWasm } from '@cf-wasm/internals/load-wasm';
 import type { ReactNode } from 'react';
 import satoriWasm, { init, type SatoriOptions } from 'satori/standalone';
+import { initHarfbuzz } from './harfbuzz';
 
 export type InitInput =
 	| RequestInfo
@@ -19,20 +21,30 @@ export interface VNode {
 }
 
 /** Initializes satori asynchronously */
-export function initSatori(
-	input: InitInput | Promise<InitInput>,
-): Promise<void> {
+export function initSatori({
+	layout,
+	harfbuzz,
+}: {
+	layout: InitInput | Promise<InitInput>;
+	harfbuzz: InitInput | Promise<InitInput>;
+}): Promise<void> {
 	if (initSatori.initialized) {
 		throw new Error(
 			'(@cf-wasm/satori): Function already called. The `initSatori()` function can be used only once.',
 		);
 	}
-	if (!input) {
-		throw new Error('(@cf-wasm/satori): Argument `input` is not valid.');
+	if (!layout) {
+		throw new Error('(@cf-wasm/satori): Option `layout` is not valid.');
+	}
+	if (!harfbuzz) {
+		throw new Error('(@cf-wasm/satori): Option `harfbuzz` is not valid.');
 	}
 	initSatori.initialized = true;
 	initSatori.promise = (async () => {
-		await init(await input);
+		await Promise.all([
+			init(await layout),
+			initHarfbuzz(async (imports) => loadWasm(await harfbuzz, imports)),
+		]);
 		initSatori.ready = true;
 	})();
 	return initSatori.promise;

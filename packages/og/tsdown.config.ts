@@ -3,6 +3,8 @@ import * as path from 'node:path';
 import { defineConfig, type UserConfig } from 'tsdown';
 
 export default defineConfig(async () => {
+	await fs.mkdir('./src/lib', { recursive: true });
+
 	// Generate inline modules
 	await Promise.all(
 		await Array.fromAsync(fs.glob('src/**/*.{wasm,bin,txt}'), async (file) => {
@@ -31,7 +33,7 @@ export default defineConfig(async () => {
 		sourcemap: true,
 		unbundle: true,
 		deps: {
-			neverBundle: [/\.wasm$/, /\.wasm\?module$/, /\.bin$/, /\.txt$/],
+			neverBundle: [/\.wasm$/, /\.wasm\?module$/, /\.bin$/, /\.txt$/, 'react'],
 		},
 		dts: true,
 		clean: true,

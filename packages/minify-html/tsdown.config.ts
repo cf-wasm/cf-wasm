@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserConfig } from 'tsdown';
 
 export default defineConfig(async () => {
+	await fs.mkdir('./src/lib', { recursive: true });
 	await fs.copyFile(
 		fileURLToPath(import.meta.resolve('@minify-html/wasm/index_bg.js')),
 		'./src/lib/index_bg.js',

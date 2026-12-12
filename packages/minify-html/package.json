@@ -84,6 +84,7 @@
     }
   },
   "dependencies": {
+    "@cf-wasm/internals": "workspace:^",
     "@minify-html/wasm": "0.18.1"
   },
   "devDependencies": {

@@ -1,11 +1,11 @@
-import debugSyncWasmBuffer from './lib/DEBUG_SYNC.wasm.inline';
-import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt.inline';
 import {
 	DEBUG_SYNC,
 	newQuickJSWASMModuleFromVariant,
 	newVariant,
 	type QuickJSWASMModule,
-} from './lib/debug';
+} from './debug';
+import debugSyncWasmBuffer from './lib/DEBUG_SYNC.wasm.inline';
+import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt.inline';
 
 const debugSyncWasmModule = new WebAssembly.Module(debugSyncWasmBuffer);
 
@@ -21,5 +21,5 @@ export function getQuickJSWASMModule(): Promise<QuickJSWASMModule> {
 	return singletonPromise;
 }
 
-export * from './lib/debug';
+export * from './debug';
 export { debugSyncWasmModule, debugSyncWasmModuleSourceMap };

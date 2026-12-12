@@ -1,4 +1,4 @@
-import { Resvg } from '@cf-wasm/resvg/legacy/others';
+import { Resvg } from '@cf-wasm/resvg/others';
 import { satori } from '@cf-wasm/satori/others';
 import { defaultFont, GoogleFont } from './core';
 import { modules } from './core/modules';

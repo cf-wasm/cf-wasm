@@ -1,10 +1,10 @@
-import { satori, yogaWasmModule } from '@cf-wasm/satori/node';
+import { layoutWasmModule, satori } from '@cf-wasm/satori/node';
 import { html } from 'satori-html';
 import { describe, expect, it } from 'vitest';
 
-describe('yogaWasmModule', () => {
+describe('layoutWasmModule', () => {
 	it('should be an instance of WebAssembly.Module', () => {
-		expect(yogaWasmModule).instanceOf(WebAssembly.Module);
+		expect(layoutWasmModule).instanceOf(WebAssembly.Module);
 	});
 });
 
@@ -32,7 +32,7 @@ describe('satori', () => {
 			},
 		);
 
-		expect(result.length).equals(3744);
+		expect(result.length).equals(3687);
 	});
 
 	it('can convert VNode to SVG', async () => {
@@ -58,6 +58,6 @@ describe('satori', () => {
 			},
 		);
 
-		expect(result.length).equals(3833);
+		expect(result.length).equals(3840);
 	});
 });

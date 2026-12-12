@@ -51,4 +51,10 @@ yarn.lock
 *.crt
 
 # inline modules
-/packages/**/lib/*.inline.js
+/packages/*/src/lib/**
+!/packages/*/src/lib/*.inline.d.ts
+!/packages/og/src/lib/*.bin
+!/packages/photon/src/lib/**
+/packages/photon/src/lib/*.inline.js
+!/packages/png/src/lib/**
+/packages/png/src/lib/*.inline.js

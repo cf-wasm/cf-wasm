@@ -15,7 +15,7 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "format": "biome format --max-diagnostics=100 --log-kind=compact",
     "format:all": "pnpm run format .",
@@ -27,7 +27,7 @@
     "check:all": "biome check --max-diagnostics=150 --log-kind=compact .",
     "check:fix": "pnpm run check:all --write",
     "check:types": "FORCE_COLOR=1 turbo check:types",
-    "upgrade": "pnpm dlx npm-check-updates --workspaces --root --reject @resvg/resvg-wasm-legacy --interactive --format group",
+    "upgrade": "pnpm dlx npm-check-updates --workspaces --root --interactive --format group",
     "build": "FORCE_COLOR=1 turbo run build --filter='./packages/*'",
     "dev": "FORCE_COLOR=1 turbo run dev --concurrency=24 --filter='./packages/*'",
     "test": "FORCE_COLOR=1 turbo run test",
@@ -35,11 +35,11 @@
     "version-packages": "changeset version && pnpm run format:write"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.13",
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.2",
-    "@changesets/config": "^4.0.0",
-    "turbo": "^2.10.12",
+    "@biomejs/biome": "^2.6.10",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
+    "@changesets/config": "^4.1.0",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3"
   }
 }

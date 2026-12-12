@@ -26,24 +26,18 @@ If you want to be explicit, import from a submodule instead:
 
   ```ts
   import { Resvg } from "@cf-wasm/resvg/workerd";
-  // To use v2.4.1 of @resvg/resvg-wasm, use the below instead
-  import { Resvg } from "@cf-wasm/resvg/legacy/workerd";
   ```
 
 - Next.js Edge Runtime:
 
   ```ts
   import { Resvg } from "@cf-wasm/resvg/edge-light";
-  // To use v2.4.1 of @resvg/resvg-wasm, use the below instead
-  import { Resvg } from "@cf-wasm/resvg/legacy/edge-light";
   ```
 
 - Node.js (inline):
 
   ```ts
   import { Resvg } from "@cf-wasm/resvg/node";
-  // To use v2.4.1 of @resvg/resvg-wasm, use the below instead
-  import { Resvg } from "@cf-wasm/resvg/legacy/node";
   ```
 
 ## Documentation
@@ -51,7 +45,7 @@ If you want to be explicit, import from a submodule instead:
 It is recommended to use `Resvg.async()` async static method instead of `new Resvg()` constructor:
 
 ```tsx
-import { Resvg } from "@cf-wasm/resvg/legacy/node";
+import { Resvg } from "@cf-wasm/resvg/node";
 
 // this is recommended
 await Resvg.async("<svg...</svg>");

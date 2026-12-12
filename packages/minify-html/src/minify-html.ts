@@ -1,3 +1,4 @@
+import { loadWasm, type WasmSource } from '@cf-wasm/internals/load-wasm';
 import type { MinifyOptions } from './lib/index_bg';
 import * as lib from './lib/index_bg';
 
@@ -5,57 +6,9 @@ const { __wbg_set_wasm, minify: wasmMinify, ...__wbg } = lib;
 
 const imports = { './index_bg.js': __wbg };
 
-export type InitInput =
-	| RequestInfo
-	| URL
-	| Response
-	| BufferSource
-	| WebAssembly.Module;
+export type InitInput = WasmSource;
 
 export type SyncInitInput = WebAssembly.Module;
-
-async function loadWasm(
-	input: InitInput,
-	imports: WebAssembly.Imports,
-): Promise<WebAssembly.WebAssemblyInstantiatedSource> {
-	let source: Response | BufferSource | WebAssembly.Module = input;
-
-	if (
-		typeof source === 'string' ||
-		(typeof Request === 'function' && source instanceof Request) ||
-		(typeof URL === 'function' && source instanceof URL)
-	) {
-		source = await fetch(source);
-	}
-
-	if (typeof Response === 'function' && source instanceof Response) {
-		if (typeof WebAssembly.instantiateStreaming === 'function') {
-			try {
-				return await WebAssembly.instantiateStreaming(source, imports);
-			} catch (e) {
-				if (source.headers.get('Content-Type') !== 'application/wasm') {
-					console.warn(
-						'`WebAssembly.instantiateStreaming` failed because your server does not serve Wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n',
-						e,
-					);
-				}
-			}
-		}
-
-		const bytes = await source.arrayBuffer();
-		return await WebAssembly.instantiate(bytes, imports);
-	}
-
-	const instantiated = (await WebAssembly.instantiate(source, imports)) as
-		| WebAssembly.Instance
-		| WebAssembly.WebAssemblyInstantiatedSource;
-
-	if (instantiated instanceof WebAssembly.Instance) {
-		return { instance: instantiated, module: source as WebAssembly.Module };
-	}
-
-	return instantiated;
-}
 
 async function initAsync(input: InitInput | Promise<InitInput>) {
 	const { instance } = await loadWasm(await input, imports);
