@@ -7,6 +7,7 @@ const LIB_VARIANTS = ['DEBUG_SYNC', 'RELEASE_SYNC'];
 const LIB_OUT_DIR = './src/lib';
 
 export default defineConfig(async () => {
+	await fs.mkdir('./src/lib', { recursive: true });
 	await Promise.all(
 		LIB_VARIANTS.map(async (variant) => {
 			const wasmModulePath = fileURLToPath(

@@ -16,7 +16,8 @@
         ".vercel/**",
         ".output/**",
         ".nuxt/**",
-        ".astro/**"
+        ".astro/**",
+        "src/lib/**"
       ]
     },
     "lint": {

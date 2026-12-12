@@ -1,4 +1,4 @@
-import { Resvg } from '@cf-wasm/resvg/legacy/workerd';
+import { Resvg } from '@cf-wasm/resvg/workerd';
 import { satori } from '@cf-wasm/satori/workerd';
 import { defaultFont } from './core';
 import { modules } from './core/modules';

@@ -1,4 +1,4 @@
-import type { Resvg, ResvgRenderOptions } from '@cf-wasm/resvg/legacy';
+import type { Resvg, ResvgRenderOptions } from '@cf-wasm/resvg';
 import { modules } from './modules';
 
 export function createResvg(
@@ -9,8 +9,6 @@ export function createResvg(
 }
 
 export type {
-	BBox,
-	RenderedImage,
 	Resvg,
 	ResvgRenderOptions,
-} from '@cf-wasm/resvg/legacy';
+} from '@cf-wasm/resvg';

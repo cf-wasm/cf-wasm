@@ -1,4 +1,4 @@
-import type { Resvg } from '@cf-wasm/resvg/legacy';
+import type { Resvg } from '@cf-wasm/resvg';
 import type { satori } from '@cf-wasm/satori';
 
 export interface ResvgModule {

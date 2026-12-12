@@ -1,4 +1,4 @@
-import { Resvg } from '@cf-wasm/resvg/legacy/edge-light';
+import { Resvg } from '@cf-wasm/resvg/edge-light';
 import { satori } from '@cf-wasm/satori/edge-light';
 import { defaultFont } from './core';
 import { modules } from './core/modules';

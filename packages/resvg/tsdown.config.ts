@@ -4,15 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserConfig } from 'tsdown';
 
 export default defineConfig(async () => {
+	await fs.mkdir('./src/lib', { recursive: true });
 	await fs.copyFile(
 		fileURLToPath(import.meta.resolve('@resvg/resvg-wasm/index_bg.wasm')),
 		'./src/lib/resvg.wasm',
-	);
-	await fs.copyFile(
-		fileURLToPath(
-			import.meta.resolve('@resvg/resvg-wasm-legacy/index_bg.wasm'),
-		),
-		'./src/legacy/lib/resvg.wasm',
 	);
 
 	// Generate inline modules
