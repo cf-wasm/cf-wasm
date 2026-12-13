@@ -25,7 +25,12 @@ export default defineConfig(async () => {
 	);
 
 	return {
-		entry: ['src/**/*.{js,ts}'],
+		entry: [
+			'src/**/*.{js,ts}',
+			// Exclude tests
+			'!src/**/*.test.ts',
+			'!src/**/test-utils.ts',
+		],
 		format: 'esm',
 		platform: 'neutral',
 		target: 'es2018',

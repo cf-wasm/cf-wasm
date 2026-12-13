@@ -13,16 +13,23 @@ export const GET: APIRoute = async () => {
 </svg>`;
 
 	const renderer = await Resvg.async(SVG);
-	const rendered = renderer.render();
 
-	const result = rendered.asPng();
+	// Free rust memory explicitly, even if rendering fails
+	try {
+		const rendered = renderer.render();
 
-	renderer.free();
-	rendered.free();
+		try {
+			const result = rendered.asPng();
 
-	return new Response(result as Uint8Array<ArrayBuffer>, {
-		headers: {
-			'Content-Type': 'image/png',
-		},
-	});
+			return new Response(result as Uint8Array<ArrayBuffer>, {
+				headers: {
+					'Content-Type': 'image/png',
+				},
+			});
+		} finally {
+			rendered.free();
+		}
+	} finally {
+		renderer.free();
+	}
 };

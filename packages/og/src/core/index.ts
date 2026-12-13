@@ -1,16 +1,26 @@
-export { cache } from './cache';
-export type { EmojiType } from './emoji';
-export { FetchError } from './errors';
 export {
+	type CacheApiStoreOptions,
+	type CacheStore,
+	cacheApiStore,
+	type ExecutionContext,
+} from './cache';
+export type { EmojiType } from './emoji';
+export { FetchError, type FetchErrorOptions } from './errors';
+export {
+	type BaseFont,
+	type BaseFontOptions,
 	CustomFont,
 	type CustomFontOptions,
-	defaultFont,
-	type FontDisplay,
+	type FontBuffer,
+	type FontSubset,
 	GoogleFont,
+	type GoogleFontApi,
+	type GoogleFontLoadOptions,
 	type GoogleFontOptions,
-	googleFonts,
+	type LoadGoogleFontOptions,
 	loadGoogleFont,
 } from './font';
+export type { FetchFunction, LoadOptions } from './load';
 export {
 	type Font,
 	type PngResult,
@@ -21,7 +31,11 @@ export {
 	render,
 	type SvgResult,
 } from './render';
-export { ImageResponse, type ImageResponseOptions } from './response';
+export {
+	ImageResponse,
+	type ImageResponseAsyncOptions,
+	type ImageResponseOptions,
+} from './response';
 export type { ResvgRenderOptions } from './resvg';
 export type {
 	FontStyle,
@@ -29,4 +43,5 @@ export type {
 	Locale,
 	SatoriNode,
 	SatoriOptions,
+	VNode,
 } from './satori';

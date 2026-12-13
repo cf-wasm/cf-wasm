@@ -17,29 +17,25 @@ export default {
 		}
 
 		if (pathname === '/resize' && request.method === 'POST') {
-			const inputImage = PhotonImage.new_from_byteslice(
+			// The images are freed at the end of the block, even if it throws
+			using inputImage = PhotonImage.new_from_byteslice(
 				new Uint8Array(await request.arrayBuffer()),
 			);
 
-			const outputImage = resize(
+			using outputImage = resize(
 				inputImage,
 				inputImage.get_width() * 0.5,
 				inputImage.get_height() * 0.5,
 				SamplingFilter.Nearest,
 			);
 
-			const result = {
+			return Response.json({
 				inputWidth: inputImage.get_width(),
 				inputHeight: inputImage.get_height(),
 				outputWidth: outputImage.get_width(),
 				outputHeight: outputImage.get_height(),
 				outputByteLength: outputImage.get_bytes_webp().byteLength,
-			};
-
-			outputImage.free();
-			inputImage.free();
-
-			return Response.json(result);
+			});
 		}
 
 		return new Response('Not found', { status: 404 });

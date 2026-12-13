@@ -1,12 +1,12 @@
 import type { SatoriOptions, VNode } from '@cf-wasm/satori';
 import type { ReactNode } from 'react';
-import { modules } from './modules';
+import { getRuntime } from './runtime';
 
 export function satori(
 	element: ReactNode | VNode,
 	options: SatoriOptions,
 ): Promise<string> {
-	return modules.satori.satori(element, options);
+	return getRuntime().satori(element, options);
 }
 
 export type {

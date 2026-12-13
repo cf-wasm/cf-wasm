@@ -67,19 +67,26 @@ export default {
       },
     });
 
-    // render the svg and get png bytes
-    const rendered = resvg.render();
-    const pngBytes = rendered.asPng();
+    // free memory in `finally` blocks, so it is freed even if an error is thrown
+    try {
+      // render the svg
+      const rendered = resvg.render();
 
-    // call free() method to free memory
-    rendered.free();
-    resvg.free();
+      try {
+        // get png bytes
+        const pngBytes = rendered.asPng();
 
-    return new Response(pngBytes, {
-      headers: {
-        "Content-Type": "image/png",
-      },
-    });
+        return new Response(pngBytes, {
+          headers: {
+            "Content-Type": "image/png",
+          },
+        });
+      } finally {
+        rendered.free();
+      }
+    } finally {
+      resvg.free();
+    }
   },
 } satisfies ExportedHandler;
 ```
@@ -111,6 +118,26 @@ const rendered = resvg.render();
 
 // get png bytes
 const pngBytes = rendered.asPng();
+```
+
+### Free memory
+
+A `Resvg` instance and the image returned by `render()` hold WebAssembly memory. The memory of a `Resvg` instance is never released automatically, and the memory of the image only when it is garbage collected, which can happen late or not at all. So free both as soon as they are no longer needed, by calling `free()` in a `finally` block so it also happens if an error is thrown:
+
+```ts
+const resvg = await Resvg.async("<svg...</svg>");
+
+try {
+  const rendered = resvg.render();
+
+  try {
+    return rendered.asPng();
+  } finally {
+    rendered.free();
+  }
+} finally {
+  resvg.free();
+}
 ```
 
 ### API reference

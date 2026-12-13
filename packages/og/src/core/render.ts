@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { loadDynamicAsset } from './asset';
+import type { CacheStore, ExecutionContext } from './cache';
 import type { EmojiType } from './emoji';
-import { CustomFont, defaultFont, type FontBuffer, GoogleFont } from './font';
+import { CustomFont, type FontBuffer, GoogleFont } from './font';
+import type { FetchFunction, LoadOptions } from './load';
 import { SATORI_FONT_CACHE_MAP } from './maps';
 import { createResvg, type ResvgRenderOptions } from './resvg';
+import { getRuntime } from './runtime';
 import {
 	type Font as SatoriFont,
 	type SatoriOptions,
@@ -114,9 +117,26 @@ export interface RenderOptions {
 	emoji?: EmojiType;
 
 	/**
-	 * The format of response, can be one of `svg` or `png`
+	 * A function to be used instead of `fetch` for all the requests
+	 * made during rendering (i.e. for loading fonts and emojis)
 	 */
-	format?: 'svg' | 'png';
+	fetch?: FetchFunction;
+
+	/**
+	 * The {@link CacheStore} for caching the fonts and emojis downloaded
+	 * during rendering, or `false` to disable caching.
+	 *
+	 * Uses the `Cache` api by default if it is supported.
+	 */
+	cache?: CacheStore | false;
+
+	/**
+	 * The execution context of the current request.
+	 *
+	 * If provided, the fonts and emojis downloaded during rendering
+	 * are written to cache after the response has been returned.
+	 */
+	executionCtx?: ExecutionContext;
 
 	/**
 	 * Passes {@link RenderSatoriOptions} to satori
@@ -139,7 +159,7 @@ export const RENDER_DEFAULT_OPTIONS = {
 	width: 1200,
 	height: 630,
 	debug: false,
-	fonts: [],
+	fonts: [] as Font[],
 };
 
 /**
@@ -160,14 +180,29 @@ export function render(
 		fonts?: Promise<SatoriOptions['fonts']>;
 	} = {};
 
+	// An option which is `undefined` falls back to its default
 	const renderOptions = {
-		...RENDER_DEFAULT_OPTIONS,
 		...options,
+		width: options.width ?? RENDER_DEFAULT_OPTIONS.width,
+		height: options.height ?? RENDER_DEFAULT_OPTIONS.height,
+		debug: options.debug ?? RENDER_DEFAULT_OPTIONS.debug,
+		fonts: options.fonts ?? RENDER_DEFAULT_OPTIONS.fonts,
+	};
+
+	const loadOptions: LoadOptions = {
+		fetch: renderOptions.fetch,
+		cache: renderOptions.cache,
+		executionCtx: renderOptions.executionCtx,
 	};
 
 	const loadAdditionalAsset = async (languageCode: string, segment: string) => {
 		const next = () =>
-			loadDynamicAsset(languageCode, segment, renderOptions?.emoji);
+			loadDynamicAsset(
+				languageCode,
+				segment,
+				renderOptions?.emoji,
+				loadOptions,
+			);
 
 		let result: string | Font[] | undefined;
 		if (options.loadAdditionalAsset) {
@@ -192,8 +227,12 @@ export function render(
 		const fallback = async (): Promise<SatoriOptions['fonts']> => {
 			const defaultFonts: Font[] = [];
 
-			const fallbackFont = await (renderOptions.defaultFont?.data ??
-				defaultFont.get());
+			const fallbackFont = renderOptions.defaultFont
+				? await (renderOptions.defaultFont instanceof GoogleFont
+						? renderOptions.defaultFont.load(loadOptions)
+						: renderOptions.defaultFont.data)
+				: getRuntime().defaultFont;
+
 			if (fallbackFont) {
 				defaultFonts.push(
 					new CustomFont('sans serif', fallbackFont, {
@@ -202,9 +241,7 @@ export function render(
 					}),
 				);
 			} else {
-				console.warn(
-					"(@cf-wasm/og) [ WARN ] No default font specified. Using 'Noto Sans' from Google Fonts as the fallback.",
-				);
+				// The entry does not bundle a font, load it from Google Fonts
 				defaultFonts.push(
 					new GoogleFont('Noto Sans', {
 						name: 'sans serif',
@@ -216,8 +253,14 @@ export function render(
 
 			return Promise.all(
 				[...defaultFonts, ...renderOptions.fonts].map(async (font) => ({
-					...font,
-					data: await font.data,
+					// Only the fields used by satori, and not the internals of a font class
+					name: font.name,
+					data: await (font instanceof GoogleFont
+						? font.load(loadOptions)
+						: font.data),
+					weight: font.weight,
+					style: font.style,
+					lang: font.lang,
 				})),
 			).then((fonts) =>
 				/**
@@ -293,21 +336,25 @@ export function render(
 					value: renderOptions.width,
 				},
 			});
-			const renderedImage = resvg.render();
 
-			const result: PngResult = {
-				pixels: renderedImage.pixels as Uint8Array<ArrayBuffer>,
-				image: renderedImage.asPng() as Uint8Array<ArrayBuffer>,
-				width: renderedImage.width,
-				height: renderedImage.height,
-				type: 'image/png',
-			};
+			// Free rust memory explicitly, even if rendering fails
+			try {
+				const renderedImage = resvg.render();
 
-			// Explicitly free rust memory
-			renderedImage.free();
-			resvg.free();
-
-			return result;
+				try {
+					return {
+						pixels: renderedImage.pixels as Uint8Array<ArrayBuffer>,
+						image: renderedImage.asPng() as Uint8Array<ArrayBuffer>,
+						width: renderedImage.width,
+						height: renderedImage.height,
+						type: 'image/png',
+					};
+				} finally {
+					renderedImage.free();
+				}
+			} finally {
+				resvg.free();
+			}
 		};
 
 		promises.png = promises.png?.then(null, fallback) ?? fallback();

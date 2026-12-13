@@ -14,9 +14,10 @@ export default defineEventHandler(async (event) => {
 		.then((res) => res.arrayBuffer())
 		.then((buffer) => new Uint8Array(buffer));
 
-	const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+	// The images are freed automatically at the end of the function, even if it throws
+	using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
-	const outputImage = resize(
+	using outputImage = resize(
 		inputImage,
 		inputImage.get_width() * (scale / 100),
 		inputImage.get_height() * (scale / 100),
@@ -24,9 +25,6 @@ export default defineEventHandler(async (event) => {
 	);
 
 	const outputBytes = outputImage.get_bytes_webp();
-
-	inputImage.free();
-	outputImage.free();
 
 	return new Response(outputBytes as Uint8Array<ArrayBuffer>, {
 		headers: {

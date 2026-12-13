@@ -13,17 +13,22 @@ export default {
 
 		if (pathname === '/render' && request.method === 'POST') {
 			const resvg = await Resvg.async(await request.text());
-			const rendered = resvg.render();
 
-			const result = {
-				pixelsByteLength: rendered.pixels.byteLength,
-				pngByteLength: rendered.asPng().byteLength,
-			};
+			// Free rust memory explicitly, even if rendering fails
+			try {
+				const rendered = resvg.render();
 
-			rendered.free();
-			resvg.free();
-
-			return Response.json(result);
+				try {
+					return Response.json({
+						pixelsByteLength: rendered.pixels.byteLength,
+						pngByteLength: rendered.asPng().byteLength,
+					});
+				} finally {
+					rendered.free();
+				}
+			} finally {
+				resvg.free();
+			}
 		}
 
 		return new Response('Not found', { status: 404 });

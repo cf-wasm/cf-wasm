@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react';
-import { CONTAINER } from './constants';
 import { type RenderOptions, render } from './render';
 import type { VNode } from './satori';
 import type { MayBePromise, OnlyProps } from './types';
 
 export interface RenderAsResponseOptions
 	extends OnlyProps<ResponseInit, 'headers' | 'status' | 'statusText' | 'cf'> {
+	/**
+	 * The format of the image, can be one of `svg` or `png`
+	 *
+	 * @default 'png'
+	 */
 	format?: 'svg' | 'png';
 }
 
 export function renderAsResponse(
 	input: () => MayBePromise<[ReactNode | VNode, RenderOptions | undefined]>,
 	options?: RenderAsResponseOptions,
+	onError?: (error: unknown) => void,
 ) {
 	const isSvg = options?.format === 'svg';
 
@@ -56,11 +61,28 @@ export function renderAsResponse(
 				body()
 					.then((body) => {
 						const bytes =
-							typeof body === 'string' ? CONTAINER.encoder.encode(body) : body;
+							typeof body === 'string' ? new TextEncoder().encode(body) : body;
 						controller.enqueue(bytes);
 						controller.close();
 					})
 					.catch((e) => {
+						try {
+							if (onError) {
+								onError(e);
+							} else {
+								console.error(
+									'(@cf-wasm/og) [ ERROR ] Failed to render the image for a streamed response.\n',
+									e,
+								);
+							}
+						} catch (handlerError) {
+							// An error thrown by `onError` must not result in an unhandled rejection
+							console.error(
+								'(@cf-wasm/og) [ ERROR ] `onError` threw an error.\n',
+								handlerError,
+							);
+						}
+
 						controller.error(e);
 					});
 			},
@@ -74,15 +96,32 @@ export function renderAsResponse(
 	};
 }
 
-/** An interface representing options for ImageResponse */
-export interface ImageResponseOptions
+/** An interface representing options for `ImageResponse.async` */
+export interface ImageResponseAsyncOptions
 	extends RenderOptions,
 		RenderAsResponseOptions {}
+
+/** An interface representing options for ImageResponse */
+export interface ImageResponseOptions extends ImageResponseAsyncOptions {
+	/**
+	 * A function which is called when the image could not be rendered.
+	 *
+	 * The status and the headers of a streamed response are already sent when it happens,
+	 * so the response can not be changed, use `ImageResponse.async()` if that is needed.
+	 *
+	 * By default, the error is logged using `console.error`.
+	 */
+	onError?: (error: unknown) => void;
+}
 
 /** A class for rendering {@link ReactNode} to image as {@link Response} */
 export class ImageResponse extends Response {
 	/**
 	 * Creates an instance of {@link ImageResponse}
+	 *
+	 * The response is streamed, so its status and headers are sent before the image is rendered.
+	 * If rendering fails, the body is errored and `onError` option is called,
+	 * use {@link ImageResponse.async} to get the error thrown instead.
 	 *
 	 * @param element The {@link ReactNode}
 	 * @param options The {@link ImageResponseOptions}
@@ -91,14 +130,25 @@ export class ImageResponse extends Response {
 		const { stream, init } = renderAsResponse(
 			() => [element, options],
 			options,
+			options?.onError,
 		);
 
 		super(stream(), init);
 	}
 
+	/**
+	 * Renders the image and then creates a {@link Response}
+	 *
+	 * Unlike the constructor, it throws if the image could not be rendered.
+	 *
+	 * @param element The {@link ReactNode}
+	 * @param options The {@link ImageResponseAsyncOptions}
+	 *
+	 * @returns A promise which resolves to a {@link Response}
+	 */
 	static async async(
 		element: ReactNode | VNode,
-		options?: ImageResponseOptions,
+		options?: ImageResponseAsyncOptions,
 	): Promise<Response> {
 		const { body, init } = renderAsResponse(() => [element, options], options);
 

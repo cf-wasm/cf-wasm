@@ -1,7 +1,14 @@
-import { CustomFont, GoogleFont, ImageResponse, render } from '@cf-wasm/og';
+import {
+	type CacheStore,
+	CustomFont,
+	GoogleFont,
+	ImageResponse,
+	loadGoogleFont,
+	render,
+} from '@cf-wasm/og';
 import { htmlToReact } from '@cf-wasm/og/html-to-react';
 import { html } from 'satori-html';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('CustomFont', () => {
 	const customFont = new CustomFont('JetBrains Mono', () =>
@@ -16,12 +23,12 @@ describe('CustomFont', () => {
 		expect(customFont).property('style').equals('normal');
 		expect(customFont).property('data').instanceOf(Promise);
 
-		const promise1 = customFont.data;
-		const promise2 = customFont.data;
+		const data = await customFont.data;
 
-		expect(await promise1).instanceOf(ArrayBuffer);
-		expect(await promise1).equals(await promise2);
-		expect((await promise1).byteLength).equals(273900);
+		expect(data).instanceOf(ArrayBuffer);
+		// The loaded data is reused
+		expect(await customFont.load()).equals(data);
+		expect(data.byteLength).equals(273900);
 	});
 });
 
@@ -36,14 +43,145 @@ describe('GoogleFont', () => {
 		expect(googleFont).property('subset').equals('latin');
 		expect(googleFont).property('data').instanceOf(Promise);
 
-		expect(await googleFont.canLoad()).equals(true);
+		const data = await googleFont.data;
 
-		const promise1 = googleFont.data;
-		const promise2 = googleFont.data;
+		expect(data).instanceOf(ArrayBuffer);
+		// The loaded data is reused
+		expect(await googleFont.load()).equals(data);
+		expect(data.byteLength).equals(59512);
+	});
+});
 
-		expect(await promise1).instanceOf(ArrayBuffer);
-		expect(await promise1).equals(await promise2);
-		expect((await promise1).byteLength).equals(59512);
+describe('loadGoogleFont', () => {
+	const fontUrl = 'https://fonts.test/font.ttf';
+	const fontBytes = new Uint8Array([1, 2, 3, 4]);
+
+	/** Creates a fetch function which serves a fake font, and records the requests */
+	const createFetch = () => {
+		const requests: { url: string; userAgent: string | null }[] = [];
+
+		const fetchFunction = async (
+			input: RequestInfo | URL,
+			init?: RequestInit,
+		): Promise<Response> => {
+			const url = String(input);
+			requests.push({
+				url,
+				userAgent: new Headers(init?.headers).get('User-Agent'),
+			});
+
+			return url === fontUrl
+				? new Response(fontBytes)
+				: new Response(`src: url(${fontUrl}) format('truetype')`);
+		};
+
+		return { requests, fetchFunction };
+	};
+
+	/** Creates a cache store which keeps the assets in a map */
+	const createStore = () => {
+		const map = new Map<string, ArrayBuffer>();
+		const store: CacheStore = {
+			get: (key) => map.get(key),
+			set: (key, value) => {
+				map.set(key, value);
+			},
+		};
+
+		return { map, store };
+	};
+
+	it('should use the provided fetch for all the requests', async () => {
+		const { requests, fetchFunction } = createFetch();
+
+		const buffer = await loadGoogleFont('Test Fetch', {
+			fetch: fetchFunction,
+			cache: false,
+		});
+
+		expect(new Uint8Array(buffer)).toEqual(fontBytes);
+		expect(requests.map((request) => request.url)).toEqual([
+			'https://fonts.googleapis.com/css2?family=Test+Fetch:wght@400',
+			fontUrl,
+		]);
+		expect(requests[0].userAgent).toBeTypeOf('string');
+	});
+
+	it('should put the assets to the provided cache store', async () => {
+		const { fetchFunction } = createFetch();
+		const { map, store } = createStore();
+
+		await loadGoogleFont('Test Store', { fetch: fetchFunction, cache: store });
+
+		expect([...map.keys()]).toEqual([
+			'https://fonts.googleapis.com/css2?family=Test+Store:wght@400',
+			fontUrl,
+		]);
+		expect(new Uint8Array(map.get(fontUrl) as ArrayBuffer)).toEqual(fontBytes);
+	});
+
+	it('should get the assets from the provided cache store', async () => {
+		const { store } = createStore();
+
+		await loadGoogleFont('Test Cached', {
+			fetch: createFetch().fetchFunction,
+			cache: store,
+		});
+
+		// A different weight has a different css, which points to the same font
+		const { requests, fetchFunction } = createFetch();
+		const buffer = await loadGoogleFont('Test Cached', {
+			weight: 700,
+			fetch: fetchFunction,
+			cache: store,
+		});
+
+		expect(new Uint8Array(buffer)).toEqual(fontBytes);
+		// Only the css is requested, the font comes from the cache store
+		expect(requests.map((request) => request.url)).toEqual([
+			'https://fonts.googleapis.com/css2?family=Test+Cached:wght@700',
+		]);
+	});
+
+	it('should write to cache using executionCtx if provided', async () => {
+		const { fetchFunction } = createFetch();
+		const { map, store } = createStore();
+		const promises: Promise<unknown>[] = [];
+
+		await loadGoogleFont('Test Context', {
+			fetch: fetchFunction,
+			cache: store,
+			executionCtx: { waitUntil: (promise) => promises.push(promise) },
+		});
+
+		expect(promises.length).equals(2);
+
+		await Promise.all(promises);
+
+		expect(map.size).equals(2);
+	});
+
+	it('should ignore errors thrown by the cache store', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { requests, fetchFunction } = createFetch();
+
+		const buffer = await loadGoogleFont('Test Broken', {
+			fetch: fetchFunction,
+			cache: {
+				get: () => {
+					throw new Error('get failed');
+				},
+				set: () => {
+					throw new Error('set failed');
+				},
+			},
+		});
+
+		expect(new Uint8Array(buffer)).toEqual(fontBytes);
+		expect(requests.length).equals(2);
+		expect(warn).toHaveBeenCalledTimes(4);
+
+		warn.mockRestore();
 	});
 });
 
@@ -114,6 +252,22 @@ describe('render', () => {
 		expect(await promise1)
 			.property('type')
 			.equals('image/png');
+	});
+});
+
+describe('render with an emoji which could not be fetched', () => {
+	it('should render without the emoji', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		const result = await render(<div>Hello 😀</div>, {
+			fetch: async () => new Response('Not found', { status: 404 }),
+			cache: false,
+		}).asSvg();
+
+		expect(result.image).match(/<svg\s[^>]*width="1200".*<\/svg>/i);
+		expect(warn).toHaveBeenCalled();
+
+		warn.mockRestore();
 	});
 });
 

@@ -18,9 +18,10 @@ describe('resize', async () => {
 		const imageBytes = new Uint8Array(
 			await readFile(new URL('./input-image.jpeg', import.meta.url)),
 		);
-		const inputImage = PhotonImage.new_from_byteslice(imageBytes);
+		// The images are freed at the end of the test, even if it fails
+		using inputImage = PhotonImage.new_from_byteslice(imageBytes);
 
-		const outputImage = resize(
+		using outputImage = resize(
 			inputImage,
 			inputImage.get_width() * 0.5,
 			inputImage.get_height() * 0.5,
@@ -28,9 +29,6 @@ describe('resize', async () => {
 		);
 
 		const outputBytes = outputImage.get_bytes_webp();
-
-		outputImage.free();
-		inputImage.free();
 
 		expect(outputBytes.byteLength).equals(11150);
 	});
