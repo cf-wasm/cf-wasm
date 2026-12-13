@@ -40,6 +40,64 @@ If you want to be explicit, import from a submodule instead:
   import { satori } from "@cf-wasm/satori/node";
   ```
 
+## Examples
+
+Here is an example in which an element is being converted to SVG:
+
+### Cloudflare Workers
+
+If you are using Cloudflare Workers, you can use it as shown below:
+
+```ts
+// src/index.ts
+import { satori } from "@cf-wasm/satori/workerd";
+
+export default {
+  async fetch() {
+    // fetch a font, satori supports ttf, otf and woff
+    const fontData = await fetch(
+      "https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Regular.ttf",
+    ).then((res) => res.arrayBuffer());
+
+    const svg = await satori(
+      {
+        type: "div",
+        props: {
+          style: {
+            display: "flex",
+            width: "100%",
+            height: "100%",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "white",
+            fontSize: 48,
+          },
+          children: "Hello World!",
+        },
+      },
+      {
+        width: 1200,
+        height: 630,
+        fonts: [
+          {
+            name: "JetBrains Mono",
+            data: fontData,
+            weight: 400,
+            style: "normal",
+          },
+        ],
+      },
+    );
+
+    return new Response(svg, {
+      headers: {
+        "Content-Type": "image/svg+xml",
+      },
+    });
+  },
+} satisfies ExportedHandler;
+```
+
 ## Documentation
 
 Read official documentation at [satori](https://github.com/vercel/satori).
