@@ -255,6 +255,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.2)
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2)
 
   examples/astro-cloudflare:
     dependencies:
