@@ -3,8 +3,8 @@
 High-performance Rust image processing library (Photon) for Cloudflare workers, Next.js and Node.js.
 
 Powered by [@silvia-odwyer/photon](https://github.com/silvia-odwyer/photon)  
-Built from commit [`1390383`](https://github.com/silvia-odwyer/photon/tree/139038385b0cca7a743a2e5dd451c9e626b6b880)  
-Synced with upstream on `2026-07-14 (IST)`.
+Built from commit [`e913bc4`](https://github.com/silvia-odwyer/photon/tree/e913bc48cf9609f149d3dbabbc94b43d337fc6a4)  
+Synced with upstream on `2026-12-13 (IST)`.
 
 ## Installation
 
