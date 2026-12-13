@@ -31,7 +31,7 @@
     "build": "FORCE_COLOR=1 turbo run build --filter='./packages/*'",
     "dev": "FORCE_COLOR=1 turbo run dev --concurrency=24 --filter='./packages/*'",
     "test": "FORCE_COLOR=1 turbo run test",
-    "publish-packages": "PUBLISH=true pnpm run check:types && pnpm run build && changeset publish",
+    "publish-packages": "PUBLISH=true pnpm run build && pnpm run check:types && changeset publish",
     "version-packages": "changeset version && pnpm run format --write packages/*/CHANGELOG.md"
   },
   "devDependencies": {
