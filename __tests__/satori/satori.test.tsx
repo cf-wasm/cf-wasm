@@ -1,4 +1,4 @@
-import { layoutWasmModule, satori } from '@cf-wasm/satori/node';
+import { layoutWasmModule, satori } from '@cf-wasm/satori';
 import { html } from 'satori-html';
 import { describe, expect, it } from 'vitest';
 

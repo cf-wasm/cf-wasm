@@ -1,10 +1,5 @@
+import { CustomFont, GoogleFont, ImageResponse, render } from '@cf-wasm/og';
 import { htmlToReact } from '@cf-wasm/og/html-to-react';
-import {
-	CustomFont,
-	GoogleFont,
-	ImageResponse,
-	render,
-} from '@cf-wasm/og/node';
 import { html } from 'satori-html';
 import { describe, expect, it } from 'vitest';
 

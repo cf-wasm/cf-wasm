@@ -1,4 +1,4 @@
-import { Resvg, resvgWasmModule } from '@cf-wasm/resvg/node';
+import { Resvg, resvgWasmModule } from '@cf-wasm/resvg';
 import { describe, expect, it } from 'vitest';
 
 const svgString = `<?xml version="1.0" encoding="utf-8"?>

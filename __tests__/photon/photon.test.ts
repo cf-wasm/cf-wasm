@@ -4,7 +4,7 @@ import {
 	photonWasmModule,
 	resize,
 	SamplingFilter,
-} from '@cf-wasm/photon/node';
+} from '@cf-wasm/photon';
 import { describe, expect, it } from 'vitest';
 
 describe('photonWasmModule', () => {
