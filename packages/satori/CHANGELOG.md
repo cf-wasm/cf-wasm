@@ -1,5 +1,22 @@
 # @cf-wasm/satori
 
+## 0.5.0
+
+### Minor Changes
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: upgrade `satori` to v0.64.3
+
+  Breaking changes:
+  - `initSatori()` now takes an object with the `layout` and `harfbuzz` wasm instead of a single yoga wasm: `initSatori({ layout, harfbuzz })`
+  - `yogaWasmModule` export is replaced with `layoutWasmModule` and `harfbuzzWasmModule`
+  - `@cf-wasm/satori/yoga.wasm` export is replaced with `@cf-wasm/satori/layout.wasm` and `@cf-wasm/satori/harfbuzz.wasm`
+
+### Patch Changes
+
+- [#107](https://github.com/cf-wasm/cf-wasm/pull/107) [`a5dd972`](https://github.com/cf-wasm/cf-wasm/commit/a5dd972617dabc3f5bfce85897db67ba4ed052d0) Thanks [@kumardeo](https://github.com/kumardeo)! - fix: satori hanging on Cloudflare Workers when imported inside a request (e.g. lazily loaded routes). harfbuzz now wraps its JS callbacks with the precompiled `trampolines.wasm` instead of compiling wasm at runtime, and init errors now reject instead of hanging
+- Updated dependencies [[`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde)]:
+  - @cf-wasm/internals@0.2.1
+
 ## 0.4.2
 
 ### Patch Changes

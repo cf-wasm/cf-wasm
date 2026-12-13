@@ -1,5 +1,11 @@
 # @cf-wasm/png
 
+## 0.4.1
+
+### Patch Changes
+
+- [#108](https://github.com/cf-wasm/cf-wasm/pull/108) [`5142681`](https://github.com/cf-wasm/cf-wasm/commit/5142681c9bb5793e3f229bd96c96fd473e22a795) Thanks [@kumardeo](https://github.com/kumardeo)! - chore: rebuild wasm
+
 ## 0.4.0
 
 ### Minor Changes

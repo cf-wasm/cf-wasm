@@ -1,5 +1,11 @@
 # @cf-wasm/resvg
 
+## 0.5.0
+
+### Minor Changes
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - breaking: remove the `legacy` submodules (`@cf-wasm/resvg/legacy/*`, `@resvg/resvg-wasm` v2.4.1); import from `@cf-wasm/resvg` instead
+
 ## 0.4.0
 
 ### Minor Changes

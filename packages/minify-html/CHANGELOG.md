@@ -1,5 +1,15 @@
 # @cf-wasm/minify-html
 
+## 0.2.1
+
+### Patch Changes
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: use the shared `loadWasm()` from `@cf-wasm/internals`
+
+- [#109](https://github.com/cf-wasm/cf-wasm/pull/109) [`a2db849`](https://github.com/cf-wasm/cf-wasm/commit/a2db8494ddfbbde0f06440b1d8b7f1f9df073da2) Thanks [@kumardeo](https://github.com/kumardeo)! - refactor: move `MinifyOptions` type into source
+- Updated dependencies [[`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde)]:
+  - @cf-wasm/internals@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

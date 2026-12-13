@@ -1,5 +1,17 @@
 # @cf-wasm/og
 
+## 0.6.0
+
+### Minor Changes
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: use `@cf-wasm/resvg` (`@resvg/resvg-wasm` v2.6.2) instead of its removed `legacy` submodules (v2.4.1), and the upgraded `@cf-wasm/satori` (`satori` v0.64.3)
+
+### Patch Changes
+
+- Updated dependencies [[`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde), [`a5dd972`](https://github.com/cf-wasm/cf-wasm/commit/a5dd972617dabc3f5bfce85897db67ba4ed052d0), [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde)]:
+  - @cf-wasm/resvg@0.5.0
+  - @cf-wasm/satori@0.5.0
+
 ## 0.5.0
 
 ### Minor Changes
