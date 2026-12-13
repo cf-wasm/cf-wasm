@@ -30,7 +30,6 @@ vite.config.ts.timestamp-*
 # crate
 /packages/photon/crate/target
 /packages/png/crate/target
-/packages/png/crate/Cargo.lock
 
 # misc
 .DS_Store
