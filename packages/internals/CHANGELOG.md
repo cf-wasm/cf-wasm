@@ -1,5 +1,11 @@
 # @cf-wasm/internals
 
+## 0.2.1
+
+### Patch Changes
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: add `load-wasm` submodule with a shared `loadWasm()` helper
+
 ## 0.2.0
 
 ### Minor Changes

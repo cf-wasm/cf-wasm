@@ -1,5 +1,13 @@
 # @cf-wasm/plugins
 
+## 0.2.1
+
+### Patch Changes
+
+- [#102](https://github.com/cf-wasm/cf-wasm/pull/102) [`a38dd55`](https://github.com/cf-wasm/cf-wasm/commit/a38dd55075bacd81b731feea709e20f38c38441a) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: support Vite 8
+
+- [#105](https://github.com/cf-wasm/cf-wasm/pull/105) [`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde) Thanks [@kumardeo](https://github.com/kumardeo)! - chore: update `magic-string` to v1.4.5
+
 ## 0.2.0
 
 ### Minor Changes

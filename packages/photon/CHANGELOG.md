@@ -1,5 +1,17 @@
 # @cf-wasm/photon
 
+## 0.4.1
+
+### Patch Changes
+
+- [#104](https://github.com/cf-wasm/cf-wasm/pull/104) [`3333538`](https://github.com/cf-wasm/cf-wasm/commit/3333538e1d5a0b318461d923505d60ca869ca594) Thanks [@kumardeo](https://github.com/kumardeo)! - fix: export `initPhoton` from `edge-light` submodule
+
+- [#108](https://github.com/cf-wasm/cf-wasm/pull/108) [`5142681`](https://github.com/cf-wasm/cf-wasm/commit/5142681c9bb5793e3f229bd96c96fd473e22a795) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: sync with upstream ([`e913bc4`](https://github.com/silvia-odwyer/photon/tree/e913bc48cf9609f149d3dbabbc94b43d337fc6a4))
+
+- [#108](https://github.com/cf-wasm/cf-wasm/pull/108) [`5142681`](https://github.com/cf-wasm/cf-wasm/commit/5142681c9bb5793e3f229bd96c96fd473e22a795) Thanks [@kumardeo](https://github.com/kumardeo)! - chore: build from a wrapper crate instead of a vendored copy of the upstream crate
+- Updated dependencies [[`7497253`](https://github.com/cf-wasm/cf-wasm/commit/7497253ae24f44de0accb24dce3d602d6e7ccbde)]:
+  - @cf-wasm/internals@0.2.1
+
 ## 0.4.0
 
 ### Minor Changes
