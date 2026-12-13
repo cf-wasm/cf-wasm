@@ -16,7 +16,8 @@
     "astro": "^7.5.1",
     "@cf-wasm/og": "workspace:*",
     "@cf-wasm/photon": "workspace:*",
-    "@cf-wasm/resvg": "workspace:*"
+    "@cf-wasm/resvg": "workspace:*",
+    "@cf-wasm/satori": "workspace:*"
   },
   "devDependencies": {
     "@astrojs/cloudflare": "^14.3.1",
