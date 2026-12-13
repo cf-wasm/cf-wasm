@@ -1,13 +1,9 @@
 import { Resvg } from '@cf-wasm/resvg/workerd';
 import { satori } from '@cf-wasm/satori/workerd';
-import { defaultFont } from './core';
-import { modules } from './core/modules';
+import { setRuntime } from './core/runtime';
 import notoSansFontBuffer from './lib/noto-sans-v27-latin-regular.ttf.bin.inline';
 
-// Set modules
-modules.set({ Resvg }, { satori });
-
-// Set default font
-defaultFont.set(notoSansFontBuffer);
+// Set runtime
+setRuntime({ Resvg, satori, defaultFont: notoSansFontBuffer });
 
 export * from './core';

@@ -93,11 +93,12 @@ export default {
       .then((res) => res.arrayBuffer())
       .then((buffer) => new Uint8Array(buffer));
 
-    // create a PhotonImage instance
-    const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+    // create a PhotonImage instance,
+    // `using` frees its memory at the end of the function, even if it throws
+    using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
     // resize image using photon
-    const outputImage = resize(
+    using outputImage = resize(
       inputImage,
       inputImage.get_width() * 0.5,
       inputImage.get_height() * 0.5,
@@ -110,10 +111,6 @@ export default {
       outputImage.get_width(),
       outputImage.get_height(),
     );
-
-    // call free() method to free memory
-    inputImage.free();
-    outputImage.free();
 
     // return the Response instance
     return new Response(outputBytes, {
@@ -150,11 +147,12 @@ export async function GET(request: NextRequest) {
     .then((res) => res.arrayBuffer())
     .then((buffer) => new Uint8Array(buffer));
 
-  // create a PhotonImage instance
-  const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+  // create a PhotonImage instance,
+  // `using` frees its memory at the end of the function, even if it throws
+  using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
   // resize image using photon
-  const outputImage = resize(
+  using outputImage = resize(
     inputImage,
     inputImage.get_width() * 0.5,
     inputImage.get_height() * 0.5,
@@ -167,10 +165,6 @@ export async function GET(request: NextRequest) {
     outputImage.get_width(),
     outputImage.get_height(),
   );
-
-  // call free() method to free memory
-  inputImage.free();
-  outputImage.free();
 
   // return the Response instance
   return new Response(outputBytes, {
@@ -210,11 +204,12 @@ export default async function handler(req: NextRequest) {
     .then((res) => res.arrayBuffer())
     .then((buffer) => new Uint8Array(buffer));
 
-  // create a PhotonImage instance
-  const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+  // create a PhotonImage instance,
+  // `using` frees its memory at the end of the function, even if it throws
+  using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
   // resize image using photon
-  const outputImage = resize(
+  using outputImage = resize(
     inputImage,
     inputImage.get_width() * 0.5,
     inputImage.get_height() * 0.5,
@@ -227,10 +222,6 @@ export default async function handler(req: NextRequest) {
     outputImage.get_width(),
     outputImage.get_height(),
   );
-
-  // call free() method to free memory
-  inputImage.free();
-  outputImage.free();
 
   // return the Response instance
   return new Response(outputBytes, {

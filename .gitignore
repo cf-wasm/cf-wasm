@@ -9,6 +9,7 @@ dist/
 .netlify/
 .astro/
 .wrangler/
+.cloudflare/
 .workers-build/
 .svelte-kit/
 .turbo/

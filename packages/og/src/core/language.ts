@@ -1,4 +1,5 @@
-import { googleFonts } from './font';
+import { loadGoogleFontCss } from './font';
+import type { LoadOptions } from './load';
 
 /** Language font map */
 export const LANGUAGE_FONT_MAP = {
@@ -79,7 +80,7 @@ export class FontDetector {
 		return null;
 	}
 
-	private async load(fonts: string[]) {
+	private async load(fonts: string[], options?: LoadOptions) {
 		let params = '';
 
 		const existingLang = Object.keys(this.rangesByLang);
@@ -98,9 +99,10 @@ export class FontDetector {
 
 		const cssUrl = `https://fonts.googleapis.com/css2?${params}`;
 
-		const fontFace = await googleFonts.loadCss(
+		const fontFace = await loadGoogleFontCss(
 			cssUrl,
 			'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36',
+			options,
 		);
 
 		this.addDetectors(fontFace);
@@ -109,8 +111,9 @@ export class FontDetector {
 	public async detect(
 		text: string,
 		fonts: string[],
+		options?: LoadOptions,
 	): Promise<Record<string, string>> {
-		await this.load(fonts);
+		await this.load(fonts, options);
 		const result: Record<string, string> = {};
 		for (const segment of text) {
 			const lang = this.detectSegment(segment, fonts);

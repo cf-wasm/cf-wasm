@@ -9,7 +9,7 @@ export interface FetchErrorOptions extends ErrorOptions {
 }
 
 /**
- * Represents a Error ocurred while fetching
+ * Represents an error occurred while fetching
  */
 export class FetchError extends Error {
 	name = 'FetchError';

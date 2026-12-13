@@ -22,14 +22,22 @@ describe('resvgWasmModule', () => {
 describe('Resvg', () => {
 	it('should convert svg to png', async () => {
 		const resvg = await Resvg.async(svgString);
-		const rendered = resvg.render();
-		const pixels = rendered.pixels;
-		const bytes = rendered.asPng();
 
-		expect(pixels.byteLength).equals(1048576);
-		expect(bytes.byteLength).equals(13657);
+		// Free rust memory explicitly, even if the test fails
+		try {
+			const rendered = resvg.render();
 
-		rendered.free();
-		resvg.free();
+			try {
+				const pixels = rendered.pixels;
+				const bytes = rendered.asPng();
+
+				expect(pixels.byteLength).equals(1048576);
+				expect(bytes.byteLength).equals(13657);
+			} finally {
+				rendered.free();
+			}
+		} finally {
+			resvg.free();
+		}
 	});
 });

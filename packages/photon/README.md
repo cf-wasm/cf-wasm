@@ -51,6 +51,37 @@ If you want to be explicit, import from a submodule instead:
 > [!WARNING]
 > Cloudflare Workers have strict memory caps (typically `128MB`). To avoid exceeding those limits, validate input image size or reject oversized images before processing.
 
+## Freeing memory
+
+The pixels of a `PhotonImage` are stored in WebAssembly memory. That memory is released when the object is garbage collected, but it can happen late or not at all, since the garbage collector does not know how much memory an image holds. So free an image as soon as it is no longer needed, even if an error is thrown. Every function which returns a `PhotonImage` (i.e. `resize`) creates a new one, which should be freed as well.
+
+The easiest way is to declare it with [`using`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using), which frees it at the end of the block:
+
+```ts
+using image = PhotonImage.new_from_byteslice(bytes);
+using resized = resize(image, 100, 100, SamplingFilter.Nearest);
+
+return resized.get_bytes_webp();
+```
+
+If `using` is not supported by your runtime or build tool, call the `free()` method in a `finally` block:
+
+```ts
+const image = PhotonImage.new_from_byteslice(bytes);
+
+try {
+  const resized = resize(image, 100, 100, SamplingFilter.Nearest);
+
+  try {
+    return resized.get_bytes_webp();
+  } finally {
+    resized.free();
+  }
+} finally {
+  image.free();
+}
+```
+
 ## Examples
 
 Here are some examples in which image is being resized and converted to webp format:
@@ -73,11 +104,12 @@ export default {
       .then((res) => res.arrayBuffer())
       .then((buffer) => new Uint8Array(buffer));
 
-    // create a PhotonImage instance
-    const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+    // create a PhotonImage instance,
+    // `using` frees its memory at the end of the function, even if it throws
+    using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
     // resize image using photon
-    const outputImage = resize(
+    using outputImage = resize(
       inputImage,
       inputImage.get_width() * 0.5,
       inputImage.get_height() * 0.5,
@@ -90,10 +122,6 @@ export default {
     // for other formats
     // png  : outputImage.get_bytes();
     // jpeg : outputImage.get_bytes_jpeg(quality);
-
-    // call free() method to free memory
-    inputImage.free();
-    outputImage.free();
 
     return new Response(outputBytes, {
       headers: {
@@ -128,11 +156,12 @@ export async function GET(request: NextRequest) {
     .then((res) => res.arrayBuffer())
     .then((buffer) => new Uint8Array(buffer));
 
-  // create a PhotonImage instance
-  const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+  // create a PhotonImage instance,
+  // `using` frees its memory at the end of the function, even if it throws
+  using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
   // resize image using photon
-  const outputImage = resize(
+  using outputImage = resize(
     inputImage,
     inputImage.get_width() * 0.5,
     inputImage.get_height() * 0.5,
@@ -145,10 +174,6 @@ export async function GET(request: NextRequest) {
   // for other formats
   // png  : outputImage.get_bytes();
   // jpeg : outputImage.get_bytes_jpeg(quality);
-
-  // call free() method to free memory
-  inputImage.free();
-  outputImage.free();
 
   return new Response(outputBytes, {
     headers: {
@@ -186,11 +211,12 @@ export default async function handler(req: NextRequest) {
     .then((res) => res.arrayBuffer())
     .then((buffer) => new Uint8Array(buffer));
 
-  // create a PhotonImage instance
-  const inputImage = PhotonImage.new_from_byteslice(inputBytes);
+  // create a PhotonImage instance,
+  // `using` frees its memory at the end of the function, even if it throws
+  using inputImage = PhotonImage.new_from_byteslice(inputBytes);
 
   // resize image using photon
-  const outputImage = resize(
+  using outputImage = resize(
     inputImage,
     inputImage.get_width() * 0.5,
     inputImage.get_height() * 0.5,
@@ -203,10 +229,6 @@ export default async function handler(req: NextRequest) {
   // for other formats
   // png  : outputImage.get_bytes();
   // jpeg : outputImage.get_bytes_jpeg(quality);
-
-  // call free() method to free memory
-  inputImage.free();
-  outputImage.free();
 
   return new Response(outputBytes, {
     headers: {
@@ -251,11 +273,12 @@ const registered = register(async () => {
         await (await fetch(source)).arrayBuffer(),
       );
 
-      // create a PhotonImage instance
-      const inputImage = PhotonImage.new_from_byteslice(imageBytes);
+      // create a PhotonImage instance,
+      // `using` frees its memory at the end of the function, even if it throws
+      using inputImage = PhotonImage.new_from_byteslice(imageBytes);
 
       // resize image using photon
-      const outputImage = resize(
+      using outputImage = resize(
         inputImage,
         inputImage.get_width() * 0.5,
         inputImage.get_height() * 0.5,
@@ -279,10 +302,6 @@ const registered = register(async () => {
           // get webp bytes
           outputBytes = outputImage.get_bytes_webp();
       }
-
-      // Explicitly free rust memory
-      outputImage.free();
-      inputImage.free();
 
       // transfer bytes to main thread
       return withOptions(outputBytes, [outputBytes.buffer]);

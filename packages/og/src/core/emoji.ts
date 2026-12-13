@@ -1,21 +1,26 @@
-import { cache } from './cache';
-import { FetchError } from './errors';
+import { type LoadOptions, loadAsset } from './load';
 import { EMOJI_CACHE_MAP } from './maps';
 
 /** Apis for loading emoji svg */
 export const EMOJI_APIS = {
-	openmoji: (code: string) =>
-		`https://cdn.jsdelivr.net/npm/@svgmoji/openmoji@2.0.0/svg/${code.toUpperCase()}.svg`,
-	blobmoji: (code: string) =>
-		`https://cdn.jsdelivr.net/npm/@svgmoji/blob@2.0.0/svg/${code.toUpperCase()}.svg`,
-	noto: (code: string) =>
-		`https://cdn.jsdelivr.net/gh/svgmoji/svgmoji/packages/svgmoji__noto/svg/${code.toUpperCase()}.svg`,
-	twemoji: (code: string) =>
-		`https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code.toLowerCase()}.svg`,
-	fluent: (code: string) =>
-		`https://cdn.jsdelivr.net/gh/shuding/fluentui-emoji-unicode/assets/${code.toLowerCase()}_color.svg`,
-	fluentFlat: (code: string) =>
-		`https://cdn.jsdelivr.net/gh/shuding/fluentui-emoji-unicode/assets/${code.toLowerCase()}_flat.svg`,
+	openmoji: (code: string) => {
+		return `https://cdn.jsdelivr.net/npm/@svgmoji/openmoji@2.0.0/svg/${code.toUpperCase()}.svg`;
+	},
+	blobmoji: (code: string) => {
+		return `https://cdn.jsdelivr.net/npm/@svgmoji/blob@2.0.0/svg/${code.toUpperCase()}.svg`;
+	},
+	noto: (code: string) => {
+		return `https://cdn.jsdelivr.net/gh/svgmoji/svgmoji/packages/svgmoji__noto/svg/${code.toUpperCase()}.svg`;
+	},
+	twemoji: (code: string) => {
+		return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code.toLowerCase()}.svg`;
+	},
+	fluent: (code: string) => {
+		return `https://cdn.jsdelivr.net/gh/shuding/fluentui-emoji-unicode/assets/${code.toLowerCase()}_color.svg`;
+	},
+	fluentFlat: (code: string) => {
+		return `https://cdn.jsdelivr.net/gh/shuding/fluentui-emoji-unicode/assets/${code.toLowerCase()}_flat.svg`;
+	},
 };
 
 /** Represents type of emoji */
@@ -56,15 +61,23 @@ export const DEFAULT_EMOJI_TYPE: EmojiType = 'twemoji';
  *
  * @param code The emoji code
  * @param type The {@link EmojiType}
- * @param cacheStore The Cache to be used for caching svg responses
+ * @param options The {@link LoadOptions}
  *
  * @returns The emoji's svg as string
  */
 export async function loadEmoji(
 	code: string,
 	type?: EmojiType,
+	options?: LoadOptions,
 ): Promise<string> {
-	const apiType = !type || !EMOJI_APIS[type] ? DEFAULT_EMOJI_TYPE : type;
+	const apiType = type ?? DEFAULT_EMOJI_TYPE;
+
+	if (!Object.hasOwn(EMOJI_APIS, apiType)) {
+		throw new TypeError(
+			`Unknown emoji type \`${apiType}\`, it must be one of: ${Object.keys(EMOJI_APIS).join(', ')}`,
+		);
+	}
+
 	const api = EMOJI_APIS[apiType];
 
 	const svgUrl = api(code);
@@ -76,29 +89,9 @@ export async function loadEmoji(
 		return fromMap;
 	}
 
-	const response = await cache.serve(svgUrl, () =>
-		fetch(svgUrl)
-			.then((res) => {
-				if (!res.ok) {
-					throw new FetchError(
-						`Response was not successful (status: \`${res.status}\`, statusText: \`${res.statusText}\`)`,
-						{ response: res },
-					);
-				}
-				return res;
-			})
-			.catch((e) => {
-				throw new FetchError(`An error ocurred while fetching \`${svgUrl}\``, {
-					cause: e,
-					response: e instanceof FetchError ? e.response : undefined,
-				});
-			}),
+	const svgCode = new TextDecoder().decode(
+		await loadAsset(svgUrl, undefined, options),
 	);
-
-	// To suppress warnings in cloudflare devtools
-	response.headers.set('content-type', 'text/xml');
-
-	const svgCode = await response.text();
 
 	// Put it to cache map
 	EMOJI_CACHE_MAP.set(svgUrl, svgCode);

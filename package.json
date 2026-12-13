@@ -35,9 +35,9 @@
     "version-packages": "changeset version && pnpm run format --write packages/*/CHANGELOG.md"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@changesets/changelog-github": "^2.0.1",
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@changesets/config": "^4.1.0",
     "turbo": "^2.11.14",
     "typescript": "^6.0.3"

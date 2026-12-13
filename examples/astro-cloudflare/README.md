@@ -49,7 +49,7 @@ export default defineConfig({
 
 > [!TIP]
 > Externalizing packages makes sure Vite does not bundle those dependencies in your final server build, and instead loads them at runtime.  
-> This allows the dev server to pick the `node` conditional export during local development and prerendering, while `wrangler` can pick the `workerd` conditional export during `wrangler dev` and `wrangler deploy`.
+> This allows the dev server to pick the `node` conditional export during local development and prerendering, while the `workerd` conditional export is picked for the Worker during `astro preview` and `cf deploy`.
 >
 > You can use [another method](./NO_EXTERNAL.md) if you wish to bundle packages in your final server build.
 

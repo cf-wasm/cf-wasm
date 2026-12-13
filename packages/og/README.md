@@ -63,18 +63,85 @@ new ImageResponse(<>Hello World!</>);
 
 ### Cloudflare Workers/Pages
 
-If you are using Cloudflare Workers/Pages, you must set the execution context as shown:
+If you are using Cloudflare Workers/Pages, pass the execution context using `executionCtx` option, so that the fonts and emojis loaded during rendering can be cached:
 
 ```tsx
 import React from "react";
-import { ImageResponse, cache } from "@cf-wasm/og/workerd";
+import { ImageResponse } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    // Set execution context
-    cache.setExecutionContext(ctx);
+    return await ImageResponse.async(<>Hello World!</>, {
+      // Pass execution context
+      executionCtx: ctx,
+    });
+  },
+} satisfies ExportedHandler;
+```
 
-    return await ImageResponse.async(<>Hello World!</>);
+### Caching
+
+The fonts and emojis downloaded during rendering are cached using the [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/) by default. You can use `cache` option to cache them somewhere else, for example in [Workers KV](https://developers.cloudflare.com/kv/):
+
+```tsx
+import React from "react";
+import { ImageResponse, type CacheStore } from "@cf-wasm/og/workerd";
+
+export default {
+  async fetch(req, env, ctx) {
+    const store: CacheStore = {
+      get: async (key) => (await env.KV.get(key, "arrayBuffer")) ?? undefined,
+      set: (key, value) => env.KV.put(key, value),
+    };
+
+    return await ImageResponse.async(<>Hello World!</>, {
+      executionCtx: ctx,
+      // Set cache store, or `false` to disable caching
+      cache: store,
+    });
+  },
+} satisfies ExportedHandler<{ KV: KVNamespace }>;
+```
+
+You can use `cacheApiStore` function to change the name of the cache or the `Cache-Control` header of the cached assets:
+
+```tsx
+import React from "react";
+import { ImageResponse, cacheApiStore } from "@cf-wasm/og/workerd";
+
+const store = cacheApiStore({
+  name: "my-og-cache",
+  cacheControl: "public, max-age=86400",
+});
+
+export default {
+  async fetch(req, env, ctx) {
+    return await ImageResponse.async(<>Hello World!</>, {
+      executionCtx: ctx,
+      cache: store,
+    });
+  },
+} satisfies ExportedHandler;
+```
+
+### Custom `fetch`
+
+You can use `fetch` option to provide a function which is used instead of `fetch` for all the requests made during rendering (i.e. for loading fonts and emojis):
+
+```tsx
+import React from "react";
+import { ImageResponse } from "@cf-wasm/og/workerd";
+
+export default {
+  async fetch(req, env, ctx) {
+    return await ImageResponse.async(<>Hello World!</>, {
+      executionCtx: ctx,
+      // Set fetch function
+      fetch: (input, init) => {
+        console.log(`Fetching ${input}`);
+        return fetch(input, init);
+      },
+    });
   },
 } satisfies ExportedHandler;
 ```
@@ -89,13 +156,10 @@ import {
   ImageResponse,
   GoogleFont,
   CustomFont,
-  cache,
 } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     return await ImageResponse.async(
       <div
         style={{
@@ -112,6 +176,7 @@ export default {
         <p style={{ fontFamily: "JetBrains Mono" }}>Text with Custom font</p>
       </div>,
       {
+        executionCtx: ctx,
         fonts: [
           // Using Google font loader
           new GoogleFont("Inclusive Sans"),
@@ -130,52 +195,16 @@ export default {
 
 ### Default font
 
-You can set global default font using `GoogleFont` or `CustomFont` classes:
+The bundled `Noto Sans` font is used as the default font. You can set a different default font using `defaultFont` option:
 
 ```tsx
 import React from "react";
-import {
-  ImageResponse,
-  CustomFont,
-  GoogleFont,
-  defaultFont,
-  cache,
-} from "@cf-wasm/og/workerd";
-
-// By using Google font loader
-defaultFont.set(new GoogleFont("Merriweather"));
-
-// or
-// By using Custom font loader
-defaultFont.set(
-  new CustomFont("JetBrains Mono", () =>
-    fetch(
-      "https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Regular.ttf",
-    ).then((res) => res.arrayBuffer()),
-  ),
-);
+import { ImageResponse, GoogleFont } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
-    // It should render with JetBrains Mono font
-    return await ImageResponse.async(<>Hello World!</>);
-  },
-} satisfies ExportedHandler;
-```
-
-You can also set default font using `defaultFont` option:
-
-```tsx
-import React from "react";
-import { ImageResponse, GoogleFont, cache } from "@cf-wasm/og/workerd";
-
-export default {
-  async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     return await ImageResponse.async(<>Hello World!</>, {
+      executionCtx: ctx,
       // Set default font
       defaultFont: new GoogleFont("Merriweather"),
     });
@@ -189,13 +218,12 @@ By default `ImageResponse` renders to `PNG` but you can use `format` option to r
 
 ```tsx
 import React from "react";
-import { ImageResponse, cache } from "@cf-wasm/og/workerd";
+import { ImageResponse } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     return await ImageResponse.async(<>Hello World!</>, {
+      executionCtx: ctx,
       // Set format
       format: "svg",
     });
@@ -208,19 +236,17 @@ export default {
 The `@cf-wasm/og/html-to-react` submodule provides a function `t` which can be used to transform html to `ReactElement` making it possible to render html as well:
 
 ```tsx
-import { ImageResponse, cache } from "@cf-wasm/og/workerd";
+import { ImageResponse } from "@cf-wasm/og/workerd";
 import { t } from "@cf-wasm/og/html-to-react";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     const html = `<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%;">
         <p>Renders HTML</p>
         <p>Hello World!</p>
       </div>`;
 
-    return await ImageResponse.async(t(html));
+    return await ImageResponse.async(t(html), { executionCtx: ctx });
   },
 } satisfies ExportedHandler;
 ```
@@ -231,14 +257,12 @@ You can also use `render` function instead of `ImageResponse` to catch errors or
 
 ```tsx
 import React from "react";
-import { render, cache } from "@cf-wasm/og/workerd";
+import { render } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     try {
-      const { image } = await render(<>Hello World!</>).asPng();
+      const { image } = await render(<>Hello World!</>, { executionCtx: ctx }).asPng();
 
       return new Response(image, {
         headers: {
@@ -260,16 +284,15 @@ Satori has experimental support for Tailwind CSS, you can use it by passing Tail
 
 ```tsx
 import React from "react";
-import { ImageResponse, cache } from "@cf-wasm/og/workerd";
+import { ImageResponse } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    cache.setExecutionContext(ctx);
-
     return await ImageResponse.async(
       <div tw="flex w-full h-full items-center justify-center">
         Hello World!
       </div>,
+      { executionCtx: ctx },
     );
   },
 } satisfies ExportedHandler;
@@ -286,13 +309,10 @@ If you are using Cloudflare Workers, you can use it as shown below:
 ```tsx
 // src/index.tsx
 import React from "react";
-import { ImageResponse, GoogleFont, cache } from "@cf-wasm/og/workerd";
+import { ImageResponse, GoogleFont } from "@cf-wasm/og/workerd";
 
 export default {
   async fetch(req, env, ctx) {
-    // Make sure to set the execution context
-    cache.setExecutionContext(ctx);
-
     const { searchParams } = new URL(req.url);
     const parameters = Object.fromEntries(searchParams.entries());
 
@@ -328,6 +348,7 @@ export default {
         </span>
       </div>,
       {
+        executionCtx: ctx,
         fonts: [new GoogleFont("JetBrains Mono")],
         emoji: "fluent",
       },
