@@ -1,5 +1,18 @@
 # @cf-wasm/og
 
+## 0.7.0
+
+### Minor Changes
+
+- [#112](https://github.com/cf-wasm/cf-wasm/pull/112) [`6e378d1`](https://github.com/cf-wasm/cf-wasm/commit/6e378d18d688376516981e68f4401249a1bace1c) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: improve error handling, fonts and types
+  - add `onError` option to `ImageResponse`
+  - add `load()` method to `CustomFont`
+  - export missing types
+  - add `react` as an optional peer dependency
+  - render the image even if an emoji could not be loaded
+
+- [#112](https://github.com/cf-wasm/cf-wasm/pull/112) [`6e378d1`](https://github.com/cf-wasm/cf-wasm/commit/6e378d18d688376516981e68f4401249a1bace1c) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: replace the `cache`, `googleFonts` and `defaultFont` globals with `executionCtx`, `fetch`, `cache` and `defaultFont` options, and add `api` option to Google fonts
+
 ## 0.6.0
 
 ### Minor Changes
