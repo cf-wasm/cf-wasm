@@ -32,7 +32,7 @@
     "dev": "FORCE_COLOR=1 turbo run dev --concurrency=24 --filter='./packages/*'",
     "test": "FORCE_COLOR=1 turbo run test",
     "publish-packages": "PUBLISH=true pnpm run check:types && pnpm run build && changeset publish",
-    "version-packages": "changeset version && pnpm run format:write"
+    "version-packages": "changeset version && pnpm run format --write packages/*/CHANGELOG.md"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

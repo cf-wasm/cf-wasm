@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@changesets/config/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "cf-wasm/cf-wasm" }],
+  "format": false,
   "commit": false,
   "fixed": [],
   "linked": [],
