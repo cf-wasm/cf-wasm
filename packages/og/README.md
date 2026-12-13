@@ -358,7 +358,7 @@ export default {
 ```
 
 > [!WARNING]
-> If you are using `@cf-wasm/og` on `Cloudflare Workers/Pages`, you may hit the [CPU time limit](https://developers.cloudflare.com/workers/platform/limits/#cpu-time), [128 MB Memory limit](https://developers.cloudflare.com/workers/platform/limits/#memory) or `3 MB` script size limit (Workers Free Plan).  
+> If you are using `@cf-wasm/og` on `Cloudflare Workers/Pages`, you may hit the [CPU time limit](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) or [128 MB Memory limit](https://developers.cloudflare.com/workers/platform/limits/#memory).  
 > Avoid loading multiple fonts and assets in memory.
 
 ### Next.js (App Router)
