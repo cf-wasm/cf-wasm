@@ -7,9 +7,9 @@ export class DecodeResult {
     [Symbol.dispose](): void;
 }
 
-export function decode(image: Uint8Array): any;
+export function decode(image: Uint8Array | number[]): any;
 
-export function encode(image: Uint8Array, width: number, height: number, palette?: Uint8Array | null, trns?: Uint8Array | null, color?: number | null, depth?: number | null, compression?: number | null, filter?: number | null): Uint8Array;
+export function encode(image: Uint8Array | number[], width: number, height: number, palette?: Uint8Array | number[] | null, trns?: Uint8Array | number[] | null, color?: number | null, depth?: number | null, compression?: number | null, filter?: number | null): Uint8Array;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -20,8 +20,8 @@ export interface InitOutput {
     readonly encode: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

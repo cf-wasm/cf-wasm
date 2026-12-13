@@ -112,14 +112,16 @@ export class PhotonImage {
     }
     /**
      * Create a new PhotonImage from a Vec of u8s, which represent raw pixels.
-     * @param {Uint8Array} raw_pixels
+     * @param {Uint8Array | number[]} raw_pixels
      * @param {number} width
      * @param {number} height
      */
     constructor(raw_pixels, width, height) {
+        const val2 = +width;
+        const val3 = +height;
         const ptr0 = passArray8ToWasm0(raw_pixels, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.photonimage_new(ptr0, len0, width, height);
+        const ret = wasm.photonimage_new(ptr0, len0, val2, val3);
         this.__wbg_ptr = ret;
         PhotonImageFinalization.register(this, this.__wbg_ptr, this);
         return this;
@@ -146,7 +148,7 @@ export class PhotonImage {
     }
     /**
      * Create a new PhotonImage from a byteslice.
-     * @param {Uint8Array} vec
+     * @param {Uint8Array | number[]} vec
      * @returns {PhotonImage}
      */
     static new_from_byteslice(vec) {
@@ -996,7 +998,7 @@ export function apply_texture(photon_image, amount) {
  * apply_tone_curve(&mut img, lut);
  * ```
  * @param {PhotonImage} photon_image
- * @param {Uint8Array} lookup_table
+ * @param {Uint8Array | number[]} lookup_table
  */
 export function apply_tone_curve(photon_image, lookup_table) {
     _assertClass(photon_image, PhotonImage);
@@ -1333,9 +1335,10 @@ export function cinematic(img) {
  */
 export function color_horizontal_strips(photon_image, num_strips, color) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +num_strips;
     _assertClass(color, Rgb);
     var ptr0 = color.__destroy_into_raw();
-    wasm.color_horizontal_strips(photon_image.__wbg_ptr, num_strips, ptr0);
+    wasm.color_horizontal_strips(photon_image.__wbg_ptr, val2, ptr0);
 }
 
 /**
@@ -1363,9 +1366,10 @@ export function color_horizontal_strips(photon_image, num_strips, color) {
  */
 export function color_vertical_strips(photon_image, num_strips, color) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +num_strips;
     _assertClass(color, Rgb);
     var ptr0 = color.__destroy_into_raw();
-    wasm.color_vertical_strips(photon_image.__wbg_ptr, num_strips, ptr0);
+    wasm.color_vertical_strips(photon_image.__wbg_ptr, val2, ptr0);
 }
 
 /**
@@ -1921,9 +1925,12 @@ export function dramatic(img) {
  */
 export function draw_text(photon_img, text, x, y, font_size) {
     _assertClass(photon_img, PhotonImage);
+    const val2 = +x;
+    const val3 = +y;
+    const val4 = +font_size;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.draw_text(photon_img.__wbg_ptr, ptr0, len0, x, y, font_size);
+    wasm.draw_text(photon_img.__wbg_ptr, ptr0, len0, val2, val3, val4);
 }
 
 /**
@@ -1957,9 +1964,12 @@ export function draw_text(photon_img, text, x, y, font_size) {
  */
 export function draw_text_with_border(photon_img, text, x, y, font_size) {
     _assertClass(photon_img, PhotonImage);
+    const val2 = +x;
+    const val3 = +y;
+    const val4 = +font_size;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.draw_text_with_border(photon_img.__wbg_ptr, ptr0, len0, x, y, font_size);
+    wasm.draw_text_with_border(photon_img.__wbg_ptr, ptr0, len0, val2, val3, val4);
 }
 
 /**
@@ -2003,11 +2013,21 @@ export function draw_text_with_border(photon_img, text, x, y, font_size) {
  */
 export function draw_text_with_color(photon_img, text, x, y, font_size, color) {
     _assertClass(photon_img, PhotonImage);
-    const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    _assertClass(color, Rgba);
-    var ptr1 = color.__destroy_into_raw();
-    wasm.draw_text_with_color(photon_img.__wbg_ptr, ptr0, len0, x, y, font_size, ptr1);
+    const val3 = +x;
+    const val4 = +y;
+    const val5 = +font_size;
+    let ptr0, len0, ptr1;
+    try {
+        ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len0 = WASM_VECTOR_LEN;
+        _assertClass(color, Rgba);
+        ptr1 = color.__destroy_into_raw();
+    } catch (e) {
+        if (ptr1) wasm.__wbg_rgba_free(ptr1, 1);
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    wasm.draw_text_with_color(photon_img.__wbg_ptr, ptr0, len0, val3, val4, val5, ptr1);
 }
 
 /**
@@ -2017,10 +2037,17 @@ export function draw_text_with_color(photon_img, text, x, y, font_size, color) {
  */
 export function duotone(photon_image, color_a, color_b) {
     _assertClass(photon_image, PhotonImage);
-    _assertClass(color_a, Rgb);
-    var ptr0 = color_a.__destroy_into_raw();
-    _assertClass(color_b, Rgb);
-    var ptr1 = color_b.__destroy_into_raw();
+    let ptr0, ptr1;
+    try {
+        _assertClass(color_a, Rgb);
+        ptr0 = color_a.__destroy_into_raw();
+        _assertClass(color_b, Rgb);
+        ptr1 = color_b.__destroy_into_raw();
+    } catch (e) {
+        if (ptr1) wasm.__wbg_rgb_free(ptr1, 1);
+        if (ptr0) wasm.__wbg_rgb_free(ptr0, 1);
+        throw e;
+    }
     wasm.duotone(photon_image.__wbg_ptr, ptr0, ptr1);
 }
 
@@ -2622,9 +2649,10 @@ export function horizontal_strips(photon_image, num_strips) {
  */
 export function hsl(photon_image, mode, amt) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +amt;
     const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.hsl(photon_image.__wbg_ptr, ptr0, len0, amt);
+    wasm.hsl(photon_image.__wbg_ptr, ptr0, len0, val2);
 }
 
 /**
@@ -2657,9 +2685,10 @@ export function hsl(photon_image, mode, amt) {
  */
 export function hsluv(photon_image, mode, amt) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +amt;
     const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.hsluv(photon_image.__wbg_ptr, ptr0, len0, amt);
+    wasm.hsluv(photon_image.__wbg_ptr, ptr0, len0, val2);
 }
 
 /**
@@ -2693,9 +2722,10 @@ export function hsluv(photon_image, mode, amt) {
  */
 export function hsv(photon_image, mode, amt) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +amt;
     const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.hsv(photon_image.__wbg_ptr, ptr0, len0, amt);
+    wasm.hsv(photon_image.__wbg_ptr, ptr0, len0, val2);
 }
 
 /**
@@ -2914,9 +2944,10 @@ export function laplace(photon_image) {
  */
 export function lch(photon_image, mode, amt) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +amt;
     const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.lch(photon_image.__wbg_ptr, ptr0, len0, amt);
+    wasm.lch(photon_image.__wbg_ptr, ptr0, len0, val2);
 }
 
 /**
@@ -3098,9 +3129,10 @@ export function lofi(img) {
  */
 export function mix_with_colour(photon_image, mix_colour, opacity) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +opacity;
     _assertClass(mix_colour, Rgb);
     var ptr0 = mix_colour.__destroy_into_raw();
-    wasm.mix_with_colour(photon_image.__wbg_ptr, ptr0, opacity);
+    wasm.mix_with_colour(photon_image.__wbg_ptr, ptr0, val2);
 }
 
 /**
@@ -3443,9 +3475,10 @@ export function open_image(canvas, ctx) {
  */
 export function padding_bottom(img, padding, padding_rgba) {
     _assertClass(img, PhotonImage);
+    const val2 = +padding;
     _assertClass(padding_rgba, Rgba);
     var ptr0 = padding_rgba.__destroy_into_raw();
-    const ret = wasm.padding_bottom(img.__wbg_ptr, padding, ptr0);
+    const ret = wasm.padding_bottom(img.__wbg_ptr, val2, ptr0);
     return PhotonImage.__wrap(ret);
 }
 
@@ -3476,9 +3509,10 @@ export function padding_bottom(img, padding, padding_rgba) {
  */
 export function padding_left(img, padding, padding_rgba) {
     _assertClass(img, PhotonImage);
+    const val2 = +padding;
     _assertClass(padding_rgba, Rgba);
     var ptr0 = padding_rgba.__destroy_into_raw();
-    const ret = wasm.padding_left(img.__wbg_ptr, padding, ptr0);
+    const ret = wasm.padding_left(img.__wbg_ptr, val2, ptr0);
     return PhotonImage.__wrap(ret);
 }
 
@@ -3509,9 +3543,10 @@ export function padding_left(img, padding, padding_rgba) {
  */
 export function padding_right(img, padding, padding_rgba) {
     _assertClass(img, PhotonImage);
+    const val2 = +padding;
     _assertClass(padding_rgba, Rgba);
     var ptr0 = padding_rgba.__destroy_into_raw();
-    const ret = wasm.padding_right(img.__wbg_ptr, padding, ptr0);
+    const ret = wasm.padding_right(img.__wbg_ptr, val2, ptr0);
     return PhotonImage.__wrap(ret);
 }
 
@@ -3542,9 +3577,10 @@ export function padding_right(img, padding, padding_rgba) {
  */
 export function padding_top(img, padding, padding_rgba) {
     _assertClass(img, PhotonImage);
+    const val2 = +padding;
     _assertClass(padding_rgba, Rgba);
     var ptr0 = padding_rgba.__destroy_into_raw();
-    const ret = wasm.padding_top(img.__wbg_ptr, padding, ptr0);
+    const ret = wasm.padding_top(img.__wbg_ptr, val2, ptr0);
     return PhotonImage.__wrap(ret);
 }
 
@@ -3575,9 +3611,10 @@ export function padding_top(img, padding, padding_rgba) {
  */
 export function padding_uniform(img, padding, padding_rgba) {
     _assertClass(img, PhotonImage);
+    const val2 = +padding;
     _assertClass(padding_rgba, Rgba);
     var ptr0 = padding_rgba.__destroy_into_raw();
-    const ret = wasm.padding_uniform(img.__wbg_ptr, padding, ptr0);
+    const ret = wasm.padding_uniform(img.__wbg_ptr, val2, ptr0);
     return PhotonImage.__wrap(ret);
 }
 
@@ -4131,11 +4168,19 @@ export function seam_carve(img, width, height) {
  */
 export function selective_color_convert(photon_image, ref_color, new_color, fraction) {
     _assertClass(photon_image, PhotonImage);
-    _assertClass(ref_color, Rgb);
-    var ptr0 = ref_color.__destroy_into_raw();
-    _assertClass(new_color, Rgb);
-    var ptr1 = new_color.__destroy_into_raw();
-    wasm.selective_color_convert(photon_image.__wbg_ptr, ptr0, ptr1, fraction);
+    const val3 = +fraction;
+    let ptr0, ptr1;
+    try {
+        _assertClass(ref_color, Rgb);
+        ptr0 = ref_color.__destroy_into_raw();
+        _assertClass(new_color, Rgb);
+        ptr1 = new_color.__destroy_into_raw();
+    } catch (e) {
+        if (ptr1) wasm.__wbg_rgb_free(ptr1, 1);
+        if (ptr0) wasm.__wbg_rgb_free(ptr0, 1);
+        throw e;
+    }
+    wasm.selective_color_convert(photon_image.__wbg_ptr, ptr0, ptr1, val3);
 }
 
 /**
@@ -4167,9 +4212,10 @@ export function selective_color_convert(photon_image, ref_color, new_color, frac
  */
 export function selective_desaturate(img, ref_color, amt) {
     _assertClass(img, PhotonImage);
+    const val2 = +amt;
     _assertClass(ref_color, Rgb);
     var ptr0 = ref_color.__destroy_into_raw();
-    wasm.selective_desaturate(img.__wbg_ptr, ptr0, amt);
+    wasm.selective_desaturate(img.__wbg_ptr, ptr0, val2);
 }
 
 /**
@@ -4199,10 +4245,17 @@ export function selective_desaturate(img, ref_color, amt) {
  * @param {Rgb} ref_color
  */
 export function selective_greyscale(photon_image, ref_color) {
-    _assertClass(photon_image, PhotonImage);
-    var ptr0 = photon_image.__destroy_into_raw();
-    _assertClass(ref_color, Rgb);
-    var ptr1 = ref_color.__destroy_into_raw();
+    let ptr0, ptr1;
+    try {
+        _assertClass(photon_image, PhotonImage);
+        ptr0 = photon_image.__destroy_into_raw();
+        _assertClass(ref_color, Rgb);
+        ptr1 = ref_color.__destroy_into_raw();
+    } catch (e) {
+        if (ptr1) wasm.__wbg_rgb_free(ptr1, 1);
+        if (ptr0) wasm.__wbg_photonimage_free(ptr0, 1);
+        throw e;
+    }
     wasm.selective_greyscale(ptr0, ptr1);
 }
 
@@ -4235,9 +4288,10 @@ export function selective_greyscale(photon_image, ref_color) {
  */
 export function selective_hue_rotate(photon_image, ref_color, degrees) {
     _assertClass(photon_image, PhotonImage);
+    const val2 = +degrees;
     _assertClass(ref_color, Rgb);
     var ptr0 = ref_color.__destroy_into_raw();
-    wasm.selective_hue_rotate(photon_image.__wbg_ptr, ptr0, degrees);
+    wasm.selective_hue_rotate(photon_image.__wbg_ptr, ptr0, val2);
 }
 
 /**
@@ -4268,9 +4322,10 @@ export function selective_hue_rotate(photon_image, ref_color, degrees) {
  */
 export function selective_lighten(img, ref_color, amt) {
     _assertClass(img, PhotonImage);
+    const val2 = +amt;
     _assertClass(ref_color, Rgb);
     var ptr0 = ref_color.__destroy_into_raw();
-    wasm.selective_lighten(img.__wbg_ptr, ptr0, amt);
+    wasm.selective_lighten(img.__wbg_ptr, ptr0, val2);
 }
 
 /**
@@ -4302,9 +4357,10 @@ export function selective_lighten(img, ref_color, amt) {
  */
 export function selective_saturate(img, ref_color, amt) {
     _assertClass(img, PhotonImage);
+    const val2 = +amt;
     _assertClass(ref_color, Rgb);
     var ptr0 = ref_color.__destroy_into_raw();
-    wasm.selective_saturate(img.__wbg_ptr, ptr0, amt);
+    wasm.selective_saturate(img.__wbg_ptr, ptr0, val2);
 }
 
 /**
@@ -4732,50 +4788,50 @@ export function watermark(img, watermark, x, y) {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg___wbindgen_debug_string_c25d447a39f5578f: function(arg0, arg1) {
+        __wbg___wbindgen_debug_string_f249a2a76caa9a55: function(arg0, arg1) {
             const ret = debugString(arg1);
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg___wbindgen_is_undefined_c05833b95a3cf397: function(arg0) {
+        __wbg___wbindgen_is_undefined_be5b34249ff1fc15: function(arg0) {
             const ret = arg0 === undefined;
             return ret;
         },
-        __wbg___wbindgen_throw_344f42d3211c4765: function(arg0, arg1) {
+        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_appendChild_f553e8704c4f14a6: function() { return handleError(function (arg0, arg1) {
+        __wbg_appendChild_dbf7ad2f48413560: function() { return handleError(function (arg0, arg1) {
             const ret = arg0.appendChild(arg1);
             return ret;
         }, arguments); },
-        __wbg_body_40ec34e0a2931fe8: function(arg0) {
+        __wbg_body_5f971cbc6950ca4f: function(arg0) {
             const ret = arg0.body;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_createElement_fcbc0805de826d62: function() { return handleError(function (arg0, arg1, arg2) {
+        __wbg_createElement_de4a31ed2fb252be: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.createElement(getStringFromWasm0(arg1, arg2));
             return ret;
         }, arguments); },
-        __wbg_data_d6abbdd903c05db4: function(arg0, arg1) {
+        __wbg_data_bf4b5c8a5fc46441: function(arg0, arg1) {
             const ret = arg1.data;
             const ptr1 = passArray8ToWasm0(ret, wasm.__wbindgen_malloc);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg_document_179650d6cb13c263: function(arg0) {
+        __wbg_document_3b5c3071b43e97ee: function(arg0) {
             const ret = arg0.document;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_drawImage_62c3057e8df6ed68: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
-            arg0.drawImage(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
-        }, arguments); },
-        __wbg_drawImage_b2fac98b4196623d: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        __wbg_drawImage_bdebd1b8fdc58dc7: function() { return handleError(function (arg0, arg1, arg2, arg3) {
             arg0.drawImage(arg1, arg2, arg3);
         }, arguments); },
-        __wbg_error_a6fa202b58aa1cd3: function(arg0, arg1) {
+        __wbg_drawImage_f6dcb1e2c24e0cd2: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
+            arg0.drawImage(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+        }, arguments); },
+        __wbg_error_757e9472f8410341: function(arg0, arg1) {
             let deferred0_0;
             let deferred0_1;
             try {
@@ -4786,27 +4842,27 @@ function __wbg_get_imports() {
                 wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
             }
         },
-        __wbg_getContext_e79ddf6a9cb3cc76: function() { return handleError(function (arg0, arg1, arg2) {
+        __wbg_getContext_d93f904b714852ae: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.getContext(getStringFromWasm0(arg1, arg2));
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         }, arguments); },
-        __wbg_getImageData_067e54eaa187efb7: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4) {
+        __wbg_getImageData_284584d5017b9f60: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4) {
             const ret = arg0.getImageData(arg1, arg2, arg3, arg4);
             return ret;
         }, arguments); },
-        __wbg_height_1ac64d880e0a71ae: function(arg0) {
+        __wbg_height_1934e7a5ea0b477e: function(arg0) {
             const ret = arg0.height;
             return ret;
         },
-        __wbg_height_46f95580d0507f0a: function(arg0) {
+        __wbg_height_63914f938cb8dcb6: function(arg0) {
             const ret = arg0.height;
             return ret;
         },
-        __wbg_height_6eec812c213259a1: function(arg0) {
+        __wbg_height_ac6f1c3f49c13fe2: function(arg0) {
             const ret = arg0.height;
             return ret;
         },
-        __wbg_instanceof_CanvasRenderingContext2d_2284b703b7023dcc: function(arg0) {
+        __wbg_instanceof_CanvasRenderingContext2d_72a60be8aaadecab: function(arg0) {
             let result;
             try {
                 result = arg0 instanceof CanvasRenderingContext2D;
@@ -4816,7 +4872,7 @@ function __wbg_get_imports() {
             const ret = result;
             return ret;
         },
-        __wbg_instanceof_HtmlCanvasElement_ed02ed9136056019: function(arg0) {
+        __wbg_instanceof_HtmlCanvasElement_89f280683e987b9e: function(arg0) {
             let result;
             try {
                 result = arg0 instanceof HTMLCanvasElement;
@@ -4826,7 +4882,7 @@ function __wbg_get_imports() {
             const ret = result;
             return ret;
         },
-        __wbg_instanceof_Window_05ba1ee4f6781663: function(arg0) {
+        __wbg_instanceof_Window_5cf453f5639aa1a2: function(arg0) {
             let result;
             try {
                 result = arg0 instanceof Window;
@@ -4836,84 +4892,83 @@ function __wbg_get_imports() {
             const ret = result;
             return ret;
         },
-        __wbg_length_1f0964f4a5e2c6d8: function(arg0) {
+        __wbg_length_186163212ffe79c3: function(arg0) {
             const ret = arg0.length;
             return ret;
         },
-        __wbg_new_227d7c05414eb861: function() {
-            const ret = new Error();
-            return ret;
-        },
-        __wbg_new_cd45aabdf6073e84: function(arg0) {
+        __wbg_new_13de428334042d26: function(arg0) {
             const ret = new Uint8Array(arg0);
             return ret;
         },
-        __wbg_new_with_u8_clamped_array_and_sh_2767e4741c267d25: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        __wbg_new_bb74001155cb8ca8: function() {
+            const ret = new Error();
+            return ret;
+        },
+        __wbg_new_with_u8_clamped_array_and_sh_e5d757b60792d996: function() { return handleError(function (arg0, arg1, arg2, arg3) {
             const ret = new ImageData(getClampedArrayU8FromWasm0(arg0, arg1), arg2 >>> 0, arg3 >>> 0);
             return ret;
         }, arguments); },
-        __wbg_prototypesetcall_4770620bbe4688a0: function(arg0, arg1, arg2) {
+        __wbg_prototypesetcall_13162965d1fe7aa3: function(arg0, arg1, arg2) {
             Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
         },
-        __wbg_putImageData_a4dee11e08ab9ac8: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        __wbg_putImageData_4c8f5c533216d0a0: function() { return handleError(function (arg0, arg1, arg2, arg3) {
             arg0.putImageData(arg1, arg2, arg3);
         }, arguments); },
-        __wbg_random_039a7d5d06e0d333: function() {
+        __wbg_random_df36b90cd78a7d54: function() {
             const ret = Math.random();
             return ret;
         },
-        __wbg_set_height_7d9d8f892e6964c6: function(arg0, arg1) {
+        __wbg_set_height_ae0610d318c3428c: function(arg0, arg1) {
             arg0.height = arg1 >>> 0;
         },
-        __wbg_set_textContent_54dcad83ae15772d: function(arg0, arg1, arg2) {
+        __wbg_set_textContent_0177b2a6d9293c2c: function(arg0, arg1, arg2) {
             arg0.textContent = arg1 === 0 ? undefined : getStringFromWasm0(arg1, arg2);
         },
-        __wbg_set_width_8e30d010cd66830d: function(arg0, arg1) {
+        __wbg_set_width_5f89a551b5472887: function(arg0, arg1) {
             arg0.width = arg1 >>> 0;
         },
-        __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
+        __wbg_stack_575c4e0918581b9c: function(arg0, arg1) {
             const ret = arg1.stack;
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg_static_accessor_GLOBAL_4ef717fb391d88b7: function() {
-            const ret = typeof global === 'undefined' ? null : global;
+        __wbg_static_accessor_GLOBAL_THIS_003ee833af9699fc: function() {
+            const ret = typeof globalThis === 'undefined' ? undefined : globalThis;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_GLOBAL_THIS_8d1badc68b5a74f4: function() {
-            const ret = typeof globalThis === 'undefined' ? null : globalThis;
+        __wbg_static_accessor_GLOBAL_e4293fb22cbe77da: function() {
+            const ret = typeof global === 'undefined' ? undefined : global;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_SELF_146583524fe1469b: function() {
-            const ret = typeof self === 'undefined' ? null : self;
+        __wbg_static_accessor_SELF_53bb20457401453d: function() {
+            const ret = typeof self === 'undefined' ? undefined : self;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_WINDOW_f2829a2234d7819e: function() {
-            const ret = typeof window === 'undefined' ? null : window;
+        __wbg_static_accessor_WINDOW_b5e0810bfecb7feb: function() {
+            const ret = typeof window === 'undefined' ? undefined : window;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_width_05a6fecf7eca198d: function(arg0) {
+        __wbg_width_5f6c6b065ab41588: function(arg0) {
             const ret = arg0.width;
             return ret;
         },
-        __wbg_width_6d9315ecc7140ff6: function(arg0) {
+        __wbg_width_babc5dc7654771b1: function(arg0) {
             const ret = arg0.width;
             return ret;
         },
-        __wbg_width_c1e3781335067e0c: function(arg0) {
+        __wbg_width_e84eb9f231f9e62a: function(arg0) {
             const ret = arg0.width;
             return ret;
         },
         __wbindgen_init_externref_table: function() {
             const table = wasm.__wbindgen_externrefs;
-            const offset = table.grow(4);
             table.set(0, undefined);
-            table.set(offset + 0, undefined);
-            table.set(offset + 1, null);
-            table.set(offset + 2, true);
-            table.set(offset + 3, false);
+            table.set(1024, undefined);
+            table.set(1025, null);
+            table.set(1026, true);
+            table.set(1027, false);
         },
     };
     return {
@@ -4945,68 +5000,61 @@ function _assertClass(instance, klass) {
 }
 
 function debugString(val) {
-    // primitive types
-    const type = typeof val;
-    if (type == 'number' || type == 'boolean' || val == null) {
-        return  `${val}`;
-    }
-    if (type == 'string') {
-        return `"${val}"`;
-    }
-    if (type == 'symbol') {
-        const description = val.description;
-        if (description == null) {
-            return 'Symbol';
-        } else {
-            return `Symbol(${description})`;
+    switch (typeof val) {
+        // primitive types
+        case 'number':
+        case 'boolean':
+        case 'undefined':
+        return `${val}`;
+        case 'string':
+        return JSON.stringify(val);
+        case 'bigint':
+        return `${val}n`;
+        case 'symbol':
+        return val.description !== undefined
+            ? `Symbol(${val.description})`
+            : 'Symbol';
+        case 'function':
+        return typeof val.name === 'string' && val.name !== ''
+            ? `Function(${val.name})`
+            : 'Function';
+        case 'object': {
+            if (val === null) {
+                return 'null';
+            }
+            // objects
+            if (Array.isArray(val)) {
+                return '[' + Array.from(val, debugString).join(', ') + ']';
+            }
+            // errors
+            if (val instanceof Error) {
+                return `${val.name}: ${val.message}\n${val.stack}`;
+            }
+
+            const toStringOutput = toString.call(val);
+            // Test for built-in
+            const className = /\[object ([^\]]+)\]/.exec(toStringOutput)?.[1];
+
+            // Failed to match the standard '[object ClassName]'
+            if (className === undefined) {
+                return toStringOutput;
+            }
+            if (className === 'Object') {
+                // we're a user defined class or Object
+                // JSON.stringify avoids problems with cycles, and is generally much
+                // easier than looping through ownProperties of `val`.
+                try {
+                    return 'Object(' + JSON.stringify(val) + ')';
+                } catch (_) {
+                    return 'Object';
+                }
+            }
+            // TODO we could test for more things here, like `Set`s and `Map`s.
+            return className;
         }
+        // Per MDN: 'This list of values is exhaustive.'
+        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof#description
     }
-    if (type == 'function') {
-        const name = val.name;
-        if (typeof name == 'string' && name.length > 0) {
-            return `Function(${name})`;
-        } else {
-            return 'Function';
-        }
-    }
-    // objects
-    if (Array.isArray(val)) {
-        const length = val.length;
-        let debug = '[';
-        if (length > 0) {
-            debug += debugString(val[0]);
-        }
-        for(let i = 1; i < length; i++) {
-            debug += ', ' + debugString(val[i]);
-        }
-        debug += ']';
-        return debug;
-    }
-    // Test for built-in
-    const builtInMatches = /\[object ([^\]]+)\]/.exec(toString.call(val));
-    let className;
-    if (builtInMatches && builtInMatches.length > 1) {
-        className = builtInMatches[1];
-    } else {
-        // Failed to match the standard '[object ClassName]'
-        return toString.call(val);
-    }
-    if (className == 'Object') {
-        // we're a user defined class or Object
-        // JSON.stringify avoids problems with cycles, and is generally much
-        // easier than looping through ownProperties of `val`.
-        try {
-            return 'Object(' + JSON.stringify(val) + ')';
-        } catch (_) {
-            return 'Object';
-        }
-    }
-    // errors
-    if (val instanceof Error) {
-        return `${val.name}: ${val.message}\n${val.stack}`;
-    }
-    // TODO we could test for more things here, like `Set`s and `Map`s.
-    return className;
 }
 
 function getArrayU8FromWasm0(ptr, len) {
@@ -5028,7 +5076,8 @@ function getDataViewMemory0() {
 }
 
 function getStringFromWasm0(ptr, len) {
-    return decodeText(ptr >>> 0, len);
+    ptr = ptr >>> 0;
+    return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 
 let cachedUint8ArrayMemory0 = null;
@@ -5110,18 +5159,18 @@ function takeFromExternrefTable0(idx) {
     return value;
 }
 
-let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
 let numBytesDecoded = 0;
-function decodeText(ptr, len) {
-    numBytesDecoded += len;
+function decodeText(bytes) {
+    numBytesDecoded += bytes.length;
     if (numBytesDecoded >= MAX_SAFARI_DECODE_BYTES) {
-        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
         cachedTextDecoder.decode();
-        numBytesDecoded = len;
+        numBytesDecoded = bytes.length;
     }
-    return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+    return cachedTextDecoder.decode(bytes);
 }
 
 const cachedTextEncoder = new TextEncoder();
@@ -5153,11 +5202,15 @@ function __wbg_finalize_init(instance, module) {
 
 async function __wbg_load(module, imports) {
     if (typeof Response === 'function' && module instanceof Response) {
+        if (!module.ok) {
+            throw new Error(`failed to fetch Wasm: ${module.status} ${module.statusText} fetching '${module.url}'`);
+        }
+
         if (typeof WebAssembly.instantiateStreaming === 'function') {
             try {
                 return await WebAssembly.instantiateStreaming(module, imports);
             } catch (e) {
-                const validResponse = module.ok && expectedResponseType(module.type);
+                const validResponse = expectedResponseType(module.type);
 
                 if (validResponse && module.headers.get('Content-Type') !== 'application/wasm') {
                     console.warn("`WebAssembly.instantiateStreaming` failed because your server does not serve Wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n", e);
@@ -5199,7 +5252,7 @@ function initSync(module) {
     }
 
     const imports = __wbg_get_imports();
-    //! Needed to remove these lines in order to make it work on next.js
+    //! Needed to remove these lines in order to make it work on Next.js
     // if (!(module instanceof WebAssembly.Module)) {
     //     module = new WebAssembly.Module(module);
     // }
@@ -5207,9 +5260,17 @@ function initSync(module) {
     return __wbg_finalize_init(instance, module);
 }
 
+let __wbg_init_promise;
 async function __wbg_init(module_or_path) {
     if (wasm !== undefined) return wasm;
+    if (__wbg_init_promise === undefined) {
+        __wbg_init_promise = __wbg_init_once(module_or_path);
+        __wbg_init_promise.catch(() => { __wbg_init_promise = undefined; });
+    }
+    return __wbg_init_promise;
+}
 
+async function __wbg_init_once(module_or_path) {
 
     if (module_or_path !== undefined) {
         if (Object.getPrototypeOf(module_or_path) === Object.prototype) {
@@ -5219,7 +5280,7 @@ async function __wbg_init(module_or_path) {
         }
     }
 
-    //! Needed to remove these lines in order to make it work on node.js
+    //! Needed to remove these lines in order to make it work on Node.js
     // if (typeof module_or_path === 'undefined') {
     //     module_or_path = new URL('photon_rs_bg.wasm', import.meta.url);
     // }

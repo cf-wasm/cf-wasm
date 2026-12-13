@@ -417,9 +417,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      github-files-fetcher:
-        specifier: ^1.6.0
-        version: 1.6.0
       tsdown:
         specifier: 'catalog:'
         version: 0.23.10(typescript@6.0.3)
@@ -3972,10 +3969,6 @@ packages:
 
   giget@3.3.1:
     resolution: {integrity: sha512-r+mvuDjrjMpsdw46Kmeydb8bdHm7wOKw8wNBtTndkjbPjgAp5oUJUxRE76wZFknxIPokfWvep2qSXK37aXE6zg==}
-    hasBin: true
-
-  github-files-fetcher@1.6.0:
-    resolution: {integrity: sha512-BQDrSX58RI7p6btj1JuCji1Mhtr9M9NpvBpR2DTXQfJN0M1m7jzahYI0udC8eylF0iCLANYMr+EeLWZnXRHQLQ==}
     hasBin: true
 
   github-slugger@2.0.0:
@@ -9343,8 +9336,6 @@ snapshots:
       resolve-pkg-maps: 1.0.0
 
   giget@3.3.1: {}
-
-  github-files-fetcher@1.6.0: {}
 
   github-slugger@2.0.0: {}
 

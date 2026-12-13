@@ -1,4 +1,4 @@
-import { type MinifyOptions, minify } from '@cf-wasm/minify-html/node';
+import { type MinifyOptions, minify } from '@cf-wasm/minify-html';
 import { describe, expect, it } from 'vitest';
 
 describe('minify', () => {

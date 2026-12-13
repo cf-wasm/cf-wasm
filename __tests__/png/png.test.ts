@@ -1,4 +1,4 @@
-import { pngWasmModule } from '@cf-wasm/png/node';
+import { pngWasmModule } from '@cf-wasm/png';
 import { describe, expect, it } from 'vitest';
 
 describe('pngWasmModule', () => {

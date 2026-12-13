@@ -1,4 +1,4 @@
-import { getQuickJSWASMModule } from '@cf-wasm/quickjs/node';
+import { getQuickJSWASMModule } from '@cf-wasm/quickjs';
 import { assert, describe, it } from 'vitest';
 
 describe('evalCode', async () => {
