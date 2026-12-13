@@ -267,6 +267,9 @@ importers:
       '@cf-wasm/resvg':
         specifier: workspace:*
         version: link:../../packages/resvg
+      '@cf-wasm/satori':
+        specifier: workspace:*
+        version: link:../../packages/satori
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@26.6.12)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.10.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)

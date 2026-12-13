@@ -52,6 +52,7 @@
     "./package.json": "./package.json",
     "./layout.wasm": "./dist/lib/layout.wasm",
     "./harfbuzz.wasm": "./dist/lib/harfbuzz.wasm",
+    "./trampolines.wasm": "./dist/lib/trampolines.wasm",
     ".": {
       "node": {
         "types": "./dist/node.d.ts",

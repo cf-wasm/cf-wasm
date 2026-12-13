@@ -24,9 +24,16 @@ export interface VNode {
 export function initSatori({
 	layout,
 	harfbuzz,
+	trampolines,
 }: {
 	layout: InitInput | Promise<InitInput>;
 	harfbuzz: InitInput | Promise<InitInput>;
+	/**
+	 * The precompiled `trampolines.wasm`, which harfbuzz needs to wrap JS callbacks
+	 * without compiling wasm at runtime. Required on Cloudflare Workers, where
+	 * compiling wasm inside a request isn't allowed.
+	 */
+	trampolines?: WebAssembly.Module | Promise<WebAssembly.Module>;
 }): Promise<void> {
 	if (initSatori.initialized) {
 		throw new Error(
@@ -43,7 +50,10 @@ export function initSatori({
 	initSatori.promise = (async () => {
 		await Promise.all([
 			init(await layout),
-			initHarfbuzz(async (imports) => loadWasm(await harfbuzz, imports)),
+			initHarfbuzz(
+				async (imports) => loadWasm(await harfbuzz, imports),
+				await trampolines,
+			),
 		]);
 		initSatori.ready = true;
 	})();

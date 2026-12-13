@@ -3,22 +3,28 @@ export const prerender = true;
 ---
 
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-    <p>
-      <a href="/og?name=Astro">@cf-wasm/og example</a> Renders react node into image
-    </p>
-    <p><a href="/resvg">@cf-wasm/resvg example</a> Renders SVG into PNG</p>
-    <p>
-      <a href="/photon?scale=50">@cf-wasm/photon example</a> Resizes image based
-      on scale param
-    </p>
-  </body>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Astro</title>
+	</head>
+	<body>
+		<h1>Astro</h1>
+		<p>
+			<a href="/photon?scale=50">@cf-wasm/photon</a> - Resizes image based on
+			scale param
+		</p>
+		<p>
+			<a href="/satori?name=Astro">@cf-wasm/satori</a> - Renders React node into
+			SVG
+		</p>
+		<p>
+			<a href="/resvg">@cf-wasm/resvg</a> - Renders SVG into PNG
+		</p>
+		<p>
+			<a href="/og?name=Astro">@cf-wasm/og</a> - Renders React node into image
+		</p>
+	</body>
 </html>
