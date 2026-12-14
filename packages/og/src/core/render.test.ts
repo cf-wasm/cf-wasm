@@ -81,6 +81,32 @@ describe('render', () => {
 			expect(satori.mock.calls[0][1]).toMatchObject({ embedFont: true });
 		});
 
+		it('should not pass unused resvg options', async () => {
+			const { createResvg } = setFakeRuntime();
+
+			await render('Hello World!', {
+				// @ts-expect-error text reaches resvg only as paths
+				resvgOptions: { font: { fontBuffers: [] } },
+			}).asPng();
+			await render('Hello World!', {
+				// @ts-expect-error text reaches resvg only as paths
+				resvgOptions: { textRendering: 1 },
+			}).asPng();
+			await render('Hello World!', {
+				// @ts-expect-error resvg does not apply it to svgs nested by satori
+				resvgOptions: { languages: ['de'] },
+			}).asPng();
+
+			for (const [, options] of createResvg.mock.calls) {
+				expect(options).toMatchObject({
+					font: undefined,
+					textRendering: undefined,
+					languages: undefined,
+				});
+			}
+			expect(createResvg).toHaveBeenCalledTimes(3);
+		});
+
 		it('should use the defaults for the options which are undefined', async () => {
 			const { satori } = setFakeRuntime();
 

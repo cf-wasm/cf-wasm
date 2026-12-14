@@ -54,7 +54,8 @@ export interface RenderSatoriOptions
 		'width' | 'height' | 'fonts' | 'loadAdditionalAsset' | 'debug' | 'embedFont'
 	> {}
 
-export interface RenderResvgOptions extends ResvgRenderOptions {}
+export interface RenderResvgOptions
+	extends Omit<ResvgRenderOptions, 'font' | 'textRendering' | 'languages'> {}
 
 export type Font = Omit<SatoriFont, 'data'> & FontBuffer;
 
@@ -353,6 +354,10 @@ export function render(
 					mode: 'width',
 					value: renderOptions.width,
 				},
+				// Satori draws text as paths
+				font: undefined,
+				textRendering: undefined,
+				languages: undefined,
 			} satisfies ResvgRenderOptions;
 			const resvg = await createResvg(svg.image, resvgOptions);
 
