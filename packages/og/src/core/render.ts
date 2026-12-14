@@ -17,7 +17,8 @@ import type { MayBePromise, StringWithSuggestions } from './types';
 
 /** Represents a png result of rendered image */
 export interface PngResult {
-	pixels: Uint8Array<ArrayBuffer>;
+	/** The raw RGBA pixels, only if `includePixels` option is `true` */
+	pixels?: Uint8Array<ArrayBuffer>;
 
 	/* Output image bytes */
 	image: Uint8Array<ArrayBuffer>;
@@ -79,6 +80,13 @@ export interface RenderOptions {
 	 * @default false
 	 */
 	debug?: boolean;
+
+	/**
+	 * Include the raw RGBA pixels in the png result.
+	 *
+	 * @default false
+	 */
+	includePixels?: boolean;
 
 	/** The default font to use */
 	defaultFont?: FontBuffer;
@@ -159,6 +167,7 @@ export const RENDER_DEFAULT_OPTIONS = {
 	width: 1200,
 	height: 630,
 	debug: false,
+	includePixels: false,
 	fonts: [] as Font[],
 };
 
@@ -186,6 +195,8 @@ export function render(
 		width: options.width ?? RENDER_DEFAULT_OPTIONS.width,
 		height: options.height ?? RENDER_DEFAULT_OPTIONS.height,
 		debug: options.debug ?? RENDER_DEFAULT_OPTIONS.debug,
+		includePixels:
+			options.includePixels ?? RENDER_DEFAULT_OPTIONS.includePixels,
 		fonts: options.fonts ?? RENDER_DEFAULT_OPTIONS.fonts,
 	};
 
@@ -343,7 +354,10 @@ export function render(
 
 				try {
 					return {
-						pixels: renderedImage.pixels as Uint8Array<ArrayBuffer>,
+						// Reading the pixels copies them, so they are read only if needed
+						...(renderOptions.includePixels && {
+							pixels: renderedImage.pixels as Uint8Array<ArrayBuffer>,
+						}),
 						image: renderedImage.asPng() as Uint8Array<ArrayBuffer>,
 						width: renderedImage.width,
 						height: renderedImage.height,

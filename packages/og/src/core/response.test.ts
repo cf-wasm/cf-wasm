@@ -36,6 +36,18 @@ describe('new ImageResponse', () => {
 		expect(onError).not.toHaveBeenCalled();
 	});
 
+	it('should not include the pixels', async () => {
+		mockRender('png');
+
+		const response = new ImageResponse(null);
+		await response.text();
+
+		expect(render).toHaveBeenCalledWith(
+			null,
+			expect.objectContaining({ includePixels: false }),
+		);
+	});
+
 	it('should call `onError` when the image could not be rendered', async () => {
 		const error = new Error('Render failed');
 		mockRender(error);
