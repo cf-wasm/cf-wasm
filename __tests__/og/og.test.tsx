@@ -261,6 +261,16 @@ describe('render', () => {
 		expect(result.pixels?.length).equals(1200 * 630 * 4);
 		expect(result.image).eql((await renderer.asPng()).image);
 	});
+
+	it('can fit png to a different width', async () => {
+		const result = await render(<div>Hello World!</div>, {
+			resvgOptions: { fitTo: { mode: 'width', value: 600 } },
+		}).asPng();
+
+		expect(result.width).equals(600);
+		expect(result.height).equals(315);
+		expect((await render(<div>Hello World!</div>).asSvg()).width).equals(1200);
+	});
 });
 
 describe('render with an emoji which could not be fetched', () => {

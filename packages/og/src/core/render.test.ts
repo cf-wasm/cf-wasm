@@ -15,6 +15,7 @@ function setFakeRuntime({
 	asPng?: () => Uint8Array;
 } = {}) {
 	const satori = vi.fn(async (..._args: unknown[]) => svg);
+	const createResvg = vi.fn((..._args: unknown[]) => undefined);
 	const resvgFree = vi.fn();
 	const renderedImageFree = vi.fn();
 
@@ -33,18 +34,21 @@ function setFakeRuntime({
 	setRuntime({
 		satori,
 		Resvg: {
-			async: async () => ({
-				render: () => {
-					renderImage?.();
-					return renderedImage;
-				},
-				free: resvgFree,
-			}),
+			async: async (...args: unknown[]) => {
+				createResvg(...args);
+				return {
+					render: () => {
+						renderImage?.();
+						return renderedImage;
+					},
+					free: resvgFree,
+				};
+			},
 		},
 		defaultFont: new ArrayBuffer(4),
 	} as unknown as Runtime);
 
-	return { satori, resvgFree, renderedImageFree, readPixels };
+	return { satori, createResvg, resvgFree, renderedImageFree, readPixels };
 }
 
 beforeEach(() => {
@@ -199,6 +203,28 @@ describe('render', () => {
 			expect(result.pixels).toEqual(new Uint8Array([1, 2, 3, 4]));
 			expect(await renderer.asPng()).toBe(result);
 			expect(readPixels).toHaveBeenCalledOnce();
+		});
+
+		it('should fit the png to `width` by default', async () => {
+			const { createResvg } = setFakeRuntime();
+
+			await render('Hello World!', { width: 800 }).asPng();
+
+			expect(createResvg).toHaveBeenCalledWith(svg, {
+				fitTo: { mode: 'width', value: 800 },
+			});
+		});
+
+		it('should use `resvgOptions.fitTo` if set', async () => {
+			const { createResvg } = setFakeRuntime();
+
+			await render('Hello World!', {
+				resvgOptions: { fitTo: { mode: 'width', value: 600 } },
+			}).asPng();
+
+			expect(createResvg).toHaveBeenCalledWith(svg, {
+				fitTo: { mode: 'width', value: 600 },
+			});
 		});
 
 		it('should free rust memory if rendering fails', async () => {
