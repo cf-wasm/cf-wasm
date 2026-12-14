@@ -54,7 +54,7 @@ export interface RenderSatoriOptions
 		'width' | 'height' | 'fonts' | 'loadAdditionalAsset' | 'debug'
 	> {}
 
-export interface RenderResvgOptions extends Omit<ResvgRenderOptions, 'fitTo'> {}
+export interface RenderResvgOptions extends ResvgRenderOptions {}
 
 export type Font = Omit<SatoriFont, 'data'> & FontBuffer;
 
@@ -153,6 +153,10 @@ export interface RenderOptions {
 
 	/**
 	 * Passes {@link RenderResvgOptions} to resvg
+	 *
+	 * The png is scaled to `width` unless `fitTo` is set,
+	 * e.g. `{ mode: 'width', value: 600 }` renders a 600px wide png
+	 * while satori still lays out the element at `width` x `height`.
 	 */
 	resvgOptions?: RenderResvgOptions;
 }
@@ -342,7 +346,7 @@ export function render(
 			const svg = await asSvg();
 			const resvg = await createResvg(svg.image, {
 				...renderOptions.resvgOptions,
-				fitTo: {
+				fitTo: renderOptions.resvgOptions?.fitTo ?? {
 					mode: 'width',
 					value: renderOptions.width,
 				},
