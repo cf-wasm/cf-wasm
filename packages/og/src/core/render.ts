@@ -51,7 +51,7 @@ export interface SvgResult {
 export interface RenderSatoriOptions
 	extends Omit<
 		SatoriOptions,
-		'width' | 'height' | 'fonts' | 'loadAdditionalAsset' | 'debug'
+		'width' | 'height' | 'fonts' | 'loadAdditionalAsset' | 'debug' | 'embedFont'
 	> {}
 
 export interface RenderResvgOptions extends ResvgRenderOptions {}
@@ -202,13 +202,13 @@ export function render(
 		includePixels:
 			options.includePixels ?? RENDER_DEFAULT_OPTIONS.includePixels,
 		fonts: options.fonts ?? RENDER_DEFAULT_OPTIONS.fonts,
-	};
+	} satisfies RenderOptions;
 
-	const loadOptions: LoadOptions = {
+	const loadOptions = {
 		fetch: renderOptions.fetch,
 		cache: renderOptions.cache,
 		executionCtx: renderOptions.executionCtx,
-	};
+	} satisfies LoadOptions;
 
 	const loadAdditionalAsset = async (languageCode: string, segment: string) => {
 		const next = () =>
@@ -319,9 +319,11 @@ export function render(
 				width: renderOptions.width,
 				height: renderOptions.height,
 				debug: renderOptions.debug,
+				// resvg is not given the fonts, so text must be drawn as paths
+				embedFont: true,
 				fonts: satoriFonts,
 				loadAdditionalAsset,
-			};
+			} satisfies SatoriOptions;
 			const svg = await satori(element, satoriOptions);
 
 			return {
@@ -344,13 +346,15 @@ export function render(
 	const asPng = async () => {
 		const fallback = async (): Promise<PngResult> => {
 			const svg = await asSvg();
-			const resvg = await createResvg(svg.image, {
+
+			const resvgOptions = {
 				...renderOptions.resvgOptions,
 				fitTo: renderOptions.resvgOptions?.fitTo ?? {
 					mode: 'width',
 					value: renderOptions.width,
 				},
-			});
+			} satisfies ResvgRenderOptions;
+			const resvg = await createResvg(svg.image, resvgOptions);
 
 			// Free rust memory explicitly, even if rendering fails
 			try {

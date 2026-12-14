@@ -70,6 +70,17 @@ describe('render', () => {
 			});
 		});
 
+		it('should always embed fonts', async () => {
+			const { satori } = setFakeRuntime();
+
+			await render('Hello World!', {
+				// @ts-expect-error resvg is not given the fonts
+				satoriOptions: { embedFont: false },
+			}).asSvg();
+
+			expect(satori.mock.calls[0][1]).toMatchObject({ embedFont: true });
+		});
+
 		it('should use the defaults for the options which are undefined', async () => {
 			const { satori } = setFakeRuntime();
 

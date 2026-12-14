@@ -1,0 +1,5 @@
+---
+"@cf-wasm/og": patch
+---
+
+feat!: remove `satoriOptions.embedFont`, text is always embedded as paths since resvg can not render `<text>` without the fonts
