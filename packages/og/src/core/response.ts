@@ -14,7 +14,9 @@ export interface RenderAsResponseOptions
 }
 
 export function renderAsResponse(
-	input: () => MayBePromise<[ReactNode | VNode, RenderOptions | undefined]>,
+	input: () => MayBePromise<
+		[ReactNode | VNode, ImageResponseRenderOptions | undefined]
+	>,
 	options?: RenderAsResponseOptions,
 	onError?: (error: unknown) => void,
 ) {
@@ -50,7 +52,11 @@ export function renderAsResponse(
 
 	const body = async (): Promise<string | Uint8Array<ArrayBuffer>> => {
 		const [element, renderOptions] = await input();
-		const renderer = render(element, renderOptions);
+		// The pixels are not needed for a response
+		const renderer = render(element, {
+			...renderOptions,
+			includePixels: false,
+		});
 		const { image } = isSvg ? await renderer.asSvg() : await renderer.asPng();
 		return image;
 	};
@@ -96,9 +102,12 @@ export function renderAsResponse(
 	};
 }
 
+/** The {@link RenderOptions} for a response, which never includes the pixels */
+type ImageResponseRenderOptions = Omit<RenderOptions, 'includePixels'>;
+
 /** An interface representing options for `ImageResponse.async` */
 export interface ImageResponseAsyncOptions
-	extends RenderOptions,
+	extends ImageResponseRenderOptions,
 		RenderAsResponseOptions {}
 
 /** An interface representing options for ImageResponse */

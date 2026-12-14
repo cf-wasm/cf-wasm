@@ -237,9 +237,7 @@ describe('render', () => {
 		const promise2 = renderer.asPng();
 
 		expect(await promise1).equals(await promise2);
-		expect(await promise1)
-			.property('pixels')
-			.instanceOf(Uint8Array);
+		expect(await promise1).not.property('pixels');
 		expect(await promise1)
 			.property('image')
 			.instanceOf(Uint8Array);
@@ -252,6 +250,16 @@ describe('render', () => {
 		expect(await promise1)
 			.property('type')
 			.equals('image/png');
+	});
+
+	it('can include pixels in png', async () => {
+		const result = await render(<div>Hello World!</div>, {
+			includePixels: true,
+		}).asPng();
+
+		expect(result.pixels).instanceOf(Uint8Array);
+		expect(result.pixels?.length).equals(1200 * 630 * 4);
+		expect(result.image).eql((await renderer.asPng()).image);
 	});
 });
 

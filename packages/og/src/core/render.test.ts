@@ -18,8 +18,12 @@ function setFakeRuntime({
 	const resvgFree = vi.fn();
 	const renderedImageFree = vi.fn();
 
+	const readPixels = vi.fn(() => new Uint8Array([1, 2, 3, 4]));
+
 	const renderedImage = {
-		pixels: new Uint8Array([1, 2, 3, 4]),
+		get pixels() {
+			return readPixels();
+		},
 		width: 1200,
 		height: 630,
 		asPng: asPng ?? (() => new Uint8Array([5, 6, 7, 8])),
@@ -40,7 +44,7 @@ function setFakeRuntime({
 		defaultFont: new ArrayBuffer(4),
 	} as unknown as Runtime);
 
-	return { satori, resvgFree, renderedImageFree };
+	return { satori, resvgFree, renderedImageFree, readPixels };
 }
 
 beforeEach(() => {
@@ -168,7 +172,6 @@ describe('render', () => {
 			const result = await render('Hello World!').asPng();
 
 			expect(result).toEqual({
-				pixels: new Uint8Array([1, 2, 3, 4]),
 				image: new Uint8Array([5, 6, 7, 8]),
 				width: 1200,
 				height: 630,
@@ -176,6 +179,26 @@ describe('render', () => {
 			});
 			expect(resvgFree).toHaveBeenCalledOnce();
 			expect(renderedImageFree).toHaveBeenCalledOnce();
+		});
+
+		it('should not read the pixels by default', async () => {
+			const { readPixels } = setFakeRuntime();
+
+			const result = await render('Hello World!').asPng();
+
+			expect(result).not.toHaveProperty('pixels');
+			expect(readPixels).not.toHaveBeenCalled();
+		});
+
+		it('should include the pixels if `includePixels` is `true`', async () => {
+			const { readPixels } = setFakeRuntime();
+
+			const renderer = render('Hello World!', { includePixels: true });
+			const result = await renderer.asPng();
+
+			expect(result.pixels).toEqual(new Uint8Array([1, 2, 3, 4]));
+			expect(await renderer.asPng()).toBe(result);
+			expect(readPixels).toHaveBeenCalledOnce();
 		});
 
 		it('should free rust memory if rendering fails', async () => {
