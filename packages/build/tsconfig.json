@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "allowJs": false,
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src", "tsdown.config.ts"]
+}

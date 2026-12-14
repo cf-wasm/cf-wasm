@@ -3,6 +3,7 @@ node_modules/
 
 # output
 build/
+!/packages/build/
 dist/
 .output/
 .vercel/

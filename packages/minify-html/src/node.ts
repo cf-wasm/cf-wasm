@@ -1,4 +1,4 @@
-import minifyHTMLWasmBuffer from './lib/index_bg.wasm.inline';
+import minifyHTMLWasmBuffer from './lib/index_bg.wasm?buffer';
 import { initMinifyHTML } from './minify-html';
 
 const minifyHTMLWasmModule = new WebAssembly.Module(minifyHTMLWasmBuffer);

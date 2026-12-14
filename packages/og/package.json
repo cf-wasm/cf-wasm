@@ -113,6 +113,7 @@
     }
   },
   "devDependencies": {
+    "@cf-wasm/build": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

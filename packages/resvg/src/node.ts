@@ -1,4 +1,4 @@
-import resvgWasmBuffer from './lib/resvg.wasm.inline';
+import resvgWasmBuffer from './lib/resvg.wasm?buffer';
 import { initResvg } from './resvg';
 
 const resvgWasmModule = new WebAssembly.Module(resvgWasmBuffer);

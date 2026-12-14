@@ -145,7 +145,7 @@ export interface MinifyOptions {
  *
  * @example
  * ```ts
- * import { minify, type MinifyOptions } from "@cf-wasm/minify/workerd";
+ * import { minify, type MinifyOptions } from "@cf-wasm/minify-html/workerd";
  *
  * const encoder = new TextEncoder();
  * const decoder = new TextDecoder();

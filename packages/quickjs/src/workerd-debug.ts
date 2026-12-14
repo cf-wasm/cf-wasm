@@ -5,7 +5,7 @@ import {
 	type QuickJSWASMModule,
 } from './debug';
 import debugSyncWasmModule from './lib/DEBUG_SYNC.wasm';
-import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt.inline';
+import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt?text';
 
 export const WorkerdDebugSyncVariant = newVariant(DEBUG_SYNC, {
 	wasmModule: debugSyncWasmModule,

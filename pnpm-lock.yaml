@@ -376,8 +376,20 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
+  packages/build:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.10(typescript@6.0.3)
+
   packages/internals:
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -394,6 +406,9 @@ importers:
         specifier: 0.18.1
         version: 0.18.1
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -413,6 +428,9 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(react@19.3.1)
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -435,6 +453,9 @@ importers:
         specifier: workspace:^
         version: link:../internals
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -451,6 +472,9 @@ importers:
         specifier: ^1.4.5
         version: 1.4.5
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -472,6 +496,9 @@ importers:
 
   packages/png:
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -494,6 +521,9 @@ importers:
         specifier: 0.32.0
         version: 0.32.0
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -507,6 +537,9 @@ importers:
         specifier: 2.6.2
         version: 2.6.2
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -550,6 +583,9 @@ importers:
         specifier: 0.64.3
         version: 0.64.3
     devDependencies:
+      '@cf-wasm/build':
+        specifier: workspace:*
+        version: link:../build
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

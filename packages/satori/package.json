@@ -105,7 +105,16 @@
     "postcss-value-parser": "^4.2.0",
     "satori": "0.64.3"
   },
+  "peerDependencies": {
+    "react": ">=16.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@cf-wasm/build": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",
