@@ -1,5 +1,11 @@
 # @cf-wasm/png
 
+## 0.4.2
+
+### Patch Changes
+
+- [#115](https://github.com/cf-wasm/cf-wasm/pull/115) [`3c86a95`](https://github.com/cf-wasm/cf-wasm/commit/3c86a952e1e96f5aa2b74f097f4fcf4702b39ac0) Thanks [@kumardeo](https://github.com/kumardeo)! - chore: inline assets at build time, the `dist/lib/*.inline.js` files are no longer generated
+
 ## 0.4.1
 
 ### Patch Changes
