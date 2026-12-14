@@ -1,5 +1,16 @@
 # @cf-wasm/og
 
+## 0.7.1
+
+### Patch Changes
+
+- [#115](https://github.com/cf-wasm/cf-wasm/pull/115) [`3c86a95`](https://github.com/cf-wasm/cf-wasm/commit/3c86a952e1e96f5aa2b74f097f4fcf4702b39ac0) Thanks [@kumardeo](https://github.com/kumardeo)! - chore: inline assets at build time, the `dist/lib/*.inline.js` files are no longer generated
+
+- [#117](https://github.com/cf-wasm/cf-wasm/pull/117) [`4b18423`](https://github.com/cf-wasm/cf-wasm/commit/4b18423b28906c92cc8aa1d6496ca0feaf120800) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: add `includePixels` option, the png result no longer has `pixels` by default
+- Updated dependencies [[`3c86a95`](https://github.com/cf-wasm/cf-wasm/commit/3c86a952e1e96f5aa2b74f097f4fcf4702b39ac0), [`3c86a95`](https://github.com/cf-wasm/cf-wasm/commit/3c86a952e1e96f5aa2b74f097f4fcf4702b39ac0)]:
+  - @cf-wasm/resvg@0.5.1
+  - @cf-wasm/satori@0.5.1
+
 ## 0.7.0
 
 ### Minor Changes

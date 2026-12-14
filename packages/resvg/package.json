@@ -1,6 +1,6 @@
 {
   "name": "@cf-wasm/resvg",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "A high-performance SVG renderer and toolkit, powered by Rust based resvg.",
   "keywords": [
     "resvg",
