@@ -92,6 +92,7 @@
     "@resvg/resvg-wasm": "2.6.2"
   },
   "devDependencies": {
+    "@cf-wasm/build": "workspace:*",
     "@types/node": "catalog:",
     "tsdown": "catalog:"
   }

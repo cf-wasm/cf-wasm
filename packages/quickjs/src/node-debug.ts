@@ -4,8 +4,8 @@ import {
 	newVariant,
 	type QuickJSWASMModule,
 } from './debug';
-import debugSyncWasmBuffer from './lib/DEBUG_SYNC.wasm.inline';
-import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt.inline';
+import debugSyncWasmBuffer from './lib/DEBUG_SYNC.wasm?buffer';
+import debugSyncWasmModuleSourceMap from './lib/DEBUG_SYNC.wasm.map.txt?text';
 
 const debugSyncWasmModule = new WebAssembly.Module(debugSyncWasmBuffer);
 

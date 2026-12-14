@@ -91,6 +91,7 @@
     "@cf-wasm/internals": "workspace:^"
   },
   "devDependencies": {
+    "@cf-wasm/build": "workspace:*",
     "@types/node": "catalog:",
     "tsdown": "catalog:",
     "wasm-pack": "catalog:"

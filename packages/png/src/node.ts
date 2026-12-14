@@ -1,4 +1,4 @@
-import pngWasmBuffer from './lib/png_bg.wasm.inline';
+import pngWasmBuffer from './lib/png_bg.wasm?buffer';
 import { initPng } from './png';
 
 const pngWasmModule = new WebAssembly.Module(pngWasmBuffer);

@@ -1,4 +1,4 @@
-import releaseSyncWasmBuffer from './lib/RELEASE_SYNC.wasm.inline';
+import releaseSyncWasmBuffer from './lib/RELEASE_SYNC.wasm?buffer';
 import {
 	newQuickJSWASMModuleFromVariant,
 	newVariant,

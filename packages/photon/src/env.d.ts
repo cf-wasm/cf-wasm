@@ -7,3 +7,8 @@ declare module '*.wasm?module' {
 	const content: WebAssembly.Module;
 	export default content;
 }
+
+declare module '*?buffer' {
+	const buffer: ArrayBuffer;
+	export default buffer;
+}

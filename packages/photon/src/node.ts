@@ -1,4 +1,4 @@
-import photonWasmBuffer from './lib/photon_rs_bg.wasm.inline';
+import photonWasmBuffer from './lib/photon_rs_bg.wasm?buffer';
 import { initPhoton } from './photon';
 
 const photonWasmModule = new WebAssembly.Module(photonWasmBuffer);

@@ -12,3 +12,8 @@ declare module '*.bin' {
 	const content: ArrayBuffer;
 	export default content;
 }
+
+declare module '*?buffer' {
+	const buffer: ArrayBuffer;
+	export default buffer;
+}

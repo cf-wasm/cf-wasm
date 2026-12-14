@@ -60,11 +60,15 @@
     }
   },
   "peerDependencies": {
+    "nitro": ">=3.0.0-0",
     "rolldown": "^1.0.0",
     "rollup": "^4.0.0",
     "vite": "^6.1.0 || ^7.0.0 || ^8.0.0"
   },
   "peerDependenciesMeta": {
+    "nitro": {
+      "optional": true
+    },
     "rolldown": {
       "optional": true
     },
@@ -79,6 +83,7 @@
     "magic-string": "^1.4.5"
   },
   "devDependencies": {
+    "@cf-wasm/build": "workspace:*",
     "@types/node": "catalog:",
     "nitro": "3.0.261211-rc",
     "rolldown": "^1.5.0",
