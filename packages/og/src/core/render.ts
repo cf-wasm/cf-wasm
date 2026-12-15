@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
+import {
+	type RenderOptions as RasterRenderOptions,
+	render as rasterize,
+} from '../raster';
 import { loadDynamicAsset } from './asset';
 import type { CacheStore, ExecutionContext } from './cache';
 import type { EmojiType } from './emoji';
 import { CustomFont, type FontBuffer, GoogleFont } from './font';
 import type { FetchFunction, LoadOptions } from './load';
 import { SATORI_FONT_CACHE_MAP } from './maps';
-import { createResvg, type ResvgRenderOptions } from './resvg';
 import { getRuntime } from './runtime';
 import {
 	type Font as SatoriFont,
@@ -17,7 +20,7 @@ import type { MayBePromise, StringWithSuggestions } from './types';
 
 /** Represents a png result of rendered image */
 export interface PngResult {
-	/** The raw RGBA pixels, only if `includePixels` option is `true` */
+	/** The raw RGBA pixels, only if `rasterOptions.includePixels` is `true` */
 	pixels?: Uint8Array<ArrayBuffer>;
 
 	/* Output image bytes */
@@ -54,8 +57,7 @@ export interface RenderSatoriOptions
 		'width' | 'height' | 'fonts' | 'loadAdditionalAsset' | 'debug' | 'embedFont'
 	> {}
 
-export interface RenderResvgOptions
-	extends Omit<ResvgRenderOptions, 'font' | 'textRendering' | 'languages'> {}
+export interface RenderRasterOptions extends RasterRenderOptions {}
 
 export type Font = Omit<SatoriFont, 'data'> & FontBuffer;
 
@@ -81,13 +83,6 @@ export interface RenderOptions {
 	 * @default false
 	 */
 	debug?: boolean;
-
-	/**
-	 * Include the raw RGBA pixels in the png result.
-	 *
-	 * @default false
-	 */
-	includePixels?: boolean;
 
 	/** The default font to use */
 	defaultFont?: FontBuffer;
@@ -153,13 +148,13 @@ export interface RenderOptions {
 	satoriOptions?: RenderSatoriOptions;
 
 	/**
-	 * Passes {@link RenderResvgOptions} to resvg
+	 * Passes {@link RenderRasterOptions} to raster
 	 *
 	 * The png is scaled to `width` unless `fitTo` is set,
 	 * e.g. `{ mode: 'width', value: 600 }` renders a 600px wide png
 	 * while satori still lays out the element at `width` x `height`.
 	 */
-	resvgOptions?: RenderResvgOptions;
+	rasterOptions?: RenderRasterOptions;
 }
 
 export interface RenderResult {
@@ -172,7 +167,6 @@ export const RENDER_DEFAULT_OPTIONS = {
 	width: 1200,
 	height: 630,
 	debug: false,
-	includePixels: false,
 	fonts: [] as Font[],
 };
 
@@ -200,8 +194,6 @@ export function render(
 		width: options.width ?? RENDER_DEFAULT_OPTIONS.width,
 		height: options.height ?? RENDER_DEFAULT_OPTIONS.height,
 		debug: options.debug ?? RENDER_DEFAULT_OPTIONS.debug,
-		includePixels:
-			options.includePixels ?? RENDER_DEFAULT_OPTIONS.includePixels,
 		fonts: options.fonts ?? RENDER_DEFAULT_OPTIONS.fonts,
 	} satisfies RenderOptions;
 
@@ -320,7 +312,7 @@ export function render(
 				width: renderOptions.width,
 				height: renderOptions.height,
 				debug: renderOptions.debug,
-				// resvg is not given the fonts, so text must be drawn as paths
+				// raster is not given the fonts, so text must be drawn as paths
 				embedFont: true,
 				fonts: satoriFonts,
 				loadAdditionalAsset,
@@ -348,40 +340,23 @@ export function render(
 		const fallback = async (): Promise<PngResult> => {
 			const svg = await asSvg();
 
-			const resvgOptions = {
-				...renderOptions.resvgOptions,
-				fitTo: renderOptions.resvgOptions?.fitTo ?? {
+			const result = await rasterize(svg.image, {
+				...renderOptions.rasterOptions,
+				fitTo: renderOptions.rasterOptions?.fitTo ?? {
 					mode: 'width',
 					value: renderOptions.width,
 				},
-				// Satori draws text as paths
-				font: undefined,
-				textRendering: undefined,
-				languages: undefined,
-			} satisfies ResvgRenderOptions;
-			const resvg = await createResvg(svg.image, resvgOptions);
+			});
 
-			// Free rust memory explicitly, even if rendering fails
-			try {
-				const renderedImage = resvg.render();
-
-				try {
-					return {
-						// Reading the pixels copies them, so they are read only if needed
-						...(renderOptions.includePixels && {
-							pixels: renderedImage.pixels as Uint8Array<ArrayBuffer>,
-						}),
-						image: renderedImage.asPng() as Uint8Array<ArrayBuffer>,
-						width: renderedImage.width,
-						height: renderedImage.height,
-						type: 'image/png',
-					};
-				} finally {
-					renderedImage.free();
-				}
-			} finally {
-				resvg.free();
-			}
+			return {
+				...(result.pixels && {
+					pixels: result.pixels as Uint8Array<ArrayBuffer>,
+				}),
+				image: result.image as Uint8Array<ArrayBuffer>,
+				width: result.width,
+				height: result.height,
+				type: 'image/png',
+			};
 		};
 
 		promises.png = promises.png?.then(null, fallback) ?? fallback();

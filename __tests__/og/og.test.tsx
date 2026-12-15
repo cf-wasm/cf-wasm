@@ -254,7 +254,7 @@ describe('render', () => {
 
 	it('can include pixels in png', async () => {
 		const result = await render(<div>Hello World!</div>, {
-			includePixels: true,
+			rasterOptions: { includePixels: true },
 		}).asPng();
 
 		expect(result.pixels).instanceOf(Uint8Array);
@@ -264,7 +264,7 @@ describe('render', () => {
 
 	it('can fit png to a different width', async () => {
 		const result = await render(<div>Hello World!</div>, {
-			resvgOptions: { fitTo: { mode: 'width', value: 600 } },
+			rasterOptions: { fitTo: { mode: 'width', value: 600 } },
 		}).asPng();
 
 		expect(result.width).equals(600);

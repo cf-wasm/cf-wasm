@@ -2,7 +2,7 @@
 
 Generate Open Graph Images dynamically from HTML/CSS without a browser.
 
-Powered by [satori](https://github.com/vercel/satori) and [resvg-js](https://github.com/thx/resvg-js).
+Powered by [satori](https://github.com/vercel/satori) and [resvg](https://github.com/linebender/resvg).
 
 > [!WARNING]
 > Breaking changes may be introduced without following semantic versioning.  

@@ -1,11 +1,7 @@
-import type { Resvg } from '@cf-wasm/resvg';
 import type { satori } from '@cf-wasm/satori';
 
 /** An interface representing what an entry provides for the runtime it targets */
 export interface Runtime {
-	/** The `Resvg` class */
-	Resvg: typeof Resvg;
-
 	/** The `satori` function */
 	satori: typeof satori;
 

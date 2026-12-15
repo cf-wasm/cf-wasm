@@ -32,6 +32,7 @@ vite.config.ts.timestamp-*
 # crate
 /packages/photon/crate/target
 /packages/png/crate/target
+/packages/og/raster/target
 
 # misc
 .DS_Store
@@ -50,12 +51,8 @@ yarn.lock
 *.key
 *.crt
 
-# inline modules
+# generated libs
 /packages/*/src/lib/**
-!/packages/og/src/lib/*.bin
+!/packages/og/src/lib/**
 !/packages/photon/src/lib/**
-/packages/photon/src/lib/*.inline.js
-/packages/photon/src/lib/*.inline.d.ts
 !/packages/png/src/lib/**
-/packages/png/src/lib/*.inline.js
-/packages/png/src/lib/*.inline.d.ts
