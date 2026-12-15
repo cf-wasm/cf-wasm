@@ -1,5 +1,14 @@
 # @cf-wasm/og
 
+## 0.7.2
+
+### Patch Changes
+
+- [`1225e40`](https://github.com/cf-wasm/cf-wasm/commit/1225e40167618e48534a510fc1c17eeb8a24491b) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: remove `satoriOptions.embedFont`, text is always embedded as paths since resvg can not render `<text>` without the fonts
+  feat!: remove `resvgOptions.font`, `resvgOptions.textRendering` and `resvgOptions.languages`, they have no effect on satori's svg
+
+- [#118](https://github.com/cf-wasm/cf-wasm/pull/118) [`26a3fc4`](https://github.com/cf-wasm/cf-wasm/commit/26a3fc4aa794e5cd1756cde3ca591f13bd0df013) Thanks [@kumardeo](https://github.com/kumardeo)! - feat: allow `resvgOptions.fitTo` to scale the png independently of the layout size
+
 ## 0.7.1
 
 ### Patch Changes
