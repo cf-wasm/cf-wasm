@@ -51,8 +51,6 @@
   "exports": {
     "./package.json": "./package.json",
     "./layout.wasm": "./dist/lib/layout.wasm",
-    "./harfbuzz.wasm": "./dist/lib/harfbuzz.wasm",
-    "./trampolines.wasm": "./dist/lib/trampolines.wasm",
     ".": {
       "node": {
         "types": "./dist/node.d.ts",
@@ -93,17 +91,7 @@
     }
   },
   "dependencies": {
-    "@cf-wasm/internals": "workspace:^",
-    "@shuding/opentype.js": "1.4.0-beta.0",
-    "css-background-parser": "^0.1.0",
-    "css-gradient-parser": "^0.0.17",
-    "css-to-react-native": "^3.0.0",
-    "escape-html": "^1.0.3",
-    "fflate": "0.7.5",
-    "linebreak": "^1.1.0",
-    "parse-css-color": "^0.2.1",
-    "postcss-value-parser": "^4.2.0",
-    "satori": "0.64.3"
+    "satori": "0.65.0"
   },
   "peerDependencies": {
     "react": ">=16.0"
