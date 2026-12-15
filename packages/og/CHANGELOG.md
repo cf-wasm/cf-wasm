@@ -1,5 +1,13 @@
 # @cf-wasm/og
 
+## 0.8.1
+
+### Patch Changes
+
+- [#124](https://github.com/cf-wasm/cf-wasm/pull/124) [`19314b1`](https://github.com/cf-wasm/cf-wasm/commit/19314b1f028e80fdd663981728e37809f28e8421) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: the `fetch` option is always called with a `URL` and `{ method: 'GET', headers: Headers, redirect }`
+- Updated dependencies [[`3484a09`](https://github.com/cf-wasm/cf-wasm/commit/3484a092a7a59b844b9dab9fc2f8c0e7cdf77663)]:
+  - @cf-wasm/satori@0.6.0
+
 ## 0.8.0
 
 ### Minor Changes
