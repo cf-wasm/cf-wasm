@@ -1,5 +1,14 @@
 # @cf-wasm/og
 
+## 0.8.0
+
+### Minor Changes
+
+- [#120](https://github.com/cf-wasm/cf-wasm/pull/120) [`9078fa0`](https://github.com/cf-wasm/cf-wasm/commit/9078fa069211ed98bc9462aa6d16b274e0c61fd8) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: render png with og's own resvg based wasm instead of `@cf-wasm/resvg`, it is half the size, faster and uses less memory
+  feat!: rename `resvgOptions` to `rasterOptions` and `RenderResvgOptions` to `RenderRasterOptions`, and remove `ResvgRenderOptions`
+  feat!: move `includePixels` to `rasterOptions.includePixels`, the pixels are now straight (non-premultiplied) RGBA, same as decoding the png
+  feat: add `rasterOptions.compression` to choose png compression (`fast`, `default` or `best`)
+
 ## 0.7.2
 
 ### Patch Changes
