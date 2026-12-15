@@ -1,5 +1,11 @@
 # @cf-wasm/satori
 
+## 0.6.0
+
+### Minor Changes
+
+- [#122](https://github.com/cf-wasm/cf-wasm/pull/122) [`3484a09`](https://github.com/cf-wasm/cf-wasm/commit/3484a092a7a59b844b9dab9fc2f8c0e7cdf77663) Thanks [@kumardeo](https://github.com/kumardeo)! - feat!: upgrade satori to 0.65.0, `initSatori()` takes the layout wasm as its only argument, harfbuzz and trampolines wasm are removed
+
 ## 0.5.1
 
 ### Patch Changes
