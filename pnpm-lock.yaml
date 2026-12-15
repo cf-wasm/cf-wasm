@@ -418,9 +418,6 @@ importers:
 
   packages/og:
     dependencies:
-      '@cf-wasm/resvg':
-        specifier: workspace:^
-        version: link:../resvg
       '@cf-wasm/satori':
         specifier: workspace:^
         version: link:../satori
@@ -446,6 +443,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.2)
+      wasm-pack:
+        specifier: 'catalog:'
+        version: 0.15.1
 
   packages/photon:
     dependencies:

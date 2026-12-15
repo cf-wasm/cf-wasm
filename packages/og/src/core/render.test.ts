@@ -6,49 +6,35 @@ import { createFetch } from './test-utils';
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
 
-/** Sets a runtime with fakes of `satori` and `Resvg` */
-function setFakeRuntime({
-	render: renderImage,
-	asPng,
-}: {
-	render?: () => void;
-	asPng?: () => Uint8Array;
-} = {}) {
+const raster = vi.hoisted(() => ({
+	render: vi.fn(),
+}));
+
+vi.mock('../raster', () => ({
+	render: raster.render,
+}));
+
+/** Sets a runtime with a fake of `satori`, and fakes raster */
+function setFakeRuntime() {
 	const satori = vi.fn(async (..._args: unknown[]) => svg);
-	const createResvg = vi.fn((..._args: unknown[]) => undefined);
-	const resvgFree = vi.fn();
-	const renderedImageFree = vi.fn();
 
-	const readPixels = vi.fn(() => new Uint8Array([1, 2, 3, 4]));
-
-	const renderedImage = {
-		get pixels() {
-			return readPixels();
-		},
-		width: 1200,
-		height: 630,
-		asPng: asPng ?? (() => new Uint8Array([5, 6, 7, 8])),
-		free: renderedImageFree,
-	};
+	raster.render
+		.mockReset()
+		.mockImplementation(
+			async (_svg: string, options: { includePixels?: boolean }) => ({
+				image: new Uint8Array([5, 6, 7, 8]),
+				...(options.includePixels && { pixels: new Uint8Array([1, 2, 3, 4]) }),
+				width: 1200,
+				height: 630,
+			}),
+		);
 
 	setRuntime({
 		satori,
-		Resvg: {
-			async: async (...args: unknown[]) => {
-				createResvg(...args);
-				return {
-					render: () => {
-						renderImage?.();
-						return renderedImage;
-					},
-					free: resvgFree,
-				};
-			},
-		},
 		defaultFont: new ArrayBuffer(4),
 	} as unknown as Runtime);
 
-	return { satori, createResvg, resvgFree, renderedImageFree, readPixels };
+	return { satori };
 }
 
 beforeEach(() => {
@@ -74,37 +60,32 @@ describe('render', () => {
 			const { satori } = setFakeRuntime();
 
 			await render('Hello World!', {
-				// @ts-expect-error resvg is not given the fonts
+				// @ts-expect-error raster is not given the fonts
 				satoriOptions: { embedFont: false },
 			}).asSvg();
 
 			expect(satori.mock.calls[0][1]).toMatchObject({ embedFont: true });
 		});
 
-		it('should not pass unused resvg options', async () => {
-			const { createResvg } = setFakeRuntime();
+		it('should not accept unused raster options', () => {
+			setFakeRuntime();
 
-			await render('Hello World!', {
-				// @ts-expect-error text reaches resvg only as paths
-				resvgOptions: { font: { fontBuffers: [] } },
-			}).asPng();
-			await render('Hello World!', {
-				// @ts-expect-error text reaches resvg only as paths
-				resvgOptions: { textRendering: 1 },
-			}).asPng();
-			await render('Hello World!', {
-				// @ts-expect-error resvg does not apply it to svgs nested by satori
-				resvgOptions: { languages: ['de'] },
-			}).asPng();
-
-			for (const [, options] of createResvg.mock.calls) {
-				expect(options).toMatchObject({
-					font: undefined,
-					textRendering: undefined,
-					languages: undefined,
-				});
-			}
-			expect(createResvg).toHaveBeenCalledTimes(3);
+			render('Hello World!', {
+				// @ts-expect-error text reaches raster only as paths
+				rasterOptions: { font: { fontBuffers: [] } },
+			});
+			render('Hello World!', {
+				// @ts-expect-error text reaches raster only as paths
+				rasterOptions: { textRendering: 1 },
+			});
+			render('Hello World!', {
+				// @ts-expect-error raster does not apply it to svgs nested by satori
+				rasterOptions: { languages: ['de'] },
+			});
+			render('Hello World!', {
+				// @ts-expect-error it is set by `rasterOptions.includePixels`
+				includePixels: true,
+			});
 		});
 
 		it('should use the defaults for the options which are undefined', async () => {
@@ -207,8 +188,8 @@ describe('render', () => {
 	});
 
 	describe('asPng', () => {
-		it('should free rust memory after rendering', async () => {
-			const { resvgFree, renderedImageFree } = setFakeRuntime();
+		it('should render the svg with raster', async () => {
+			setFakeRuntime();
 
 			const result = await render('Hello World!').asPng();
 
@@ -218,78 +199,68 @@ describe('render', () => {
 				height: 630,
 				type: 'image/png',
 			});
-			expect(resvgFree).toHaveBeenCalledOnce();
-			expect(renderedImageFree).toHaveBeenCalledOnce();
+			expect(raster.render).toHaveBeenCalledOnce();
 		});
 
-		it('should not read the pixels by default', async () => {
-			const { readPixels } = setFakeRuntime();
+		it('should reject if raster is not ready', async () => {
+			setFakeRuntime();
+			raster.render.mockRejectedValue(new Error('not initialized'));
+
+			await expect(render('Hello World!').asPng()).rejects.toThrow(
+				'not initialized',
+			);
+		});
+
+		it('should not include the pixels by default', async () => {
+			setFakeRuntime();
 
 			const result = await render('Hello World!').asPng();
 
 			expect(result).not.toHaveProperty('pixels');
-			expect(readPixels).not.toHaveBeenCalled();
+			expect(raster.render.mock.calls[0][1]).not.toHaveProperty(
+				'includePixels',
+			);
 		});
 
-		it('should include the pixels if `includePixels` is `true`', async () => {
-			const { readPixels } = setFakeRuntime();
+		it('should include the pixels if `rasterOptions.includePixels` is `true`', async () => {
+			setFakeRuntime();
 
-			const renderer = render('Hello World!', { includePixels: true });
+			const renderer = render('Hello World!', {
+				rasterOptions: { includePixels: true },
+			});
 			const result = await renderer.asPng();
 
 			expect(result.pixels).toEqual(new Uint8Array([1, 2, 3, 4]));
 			expect(await renderer.asPng()).toBe(result);
-			expect(readPixels).toHaveBeenCalledOnce();
+			expect(raster.render).toHaveBeenCalledOnce();
 		});
 
 		it('should fit the png to `width` by default', async () => {
-			const { createResvg } = setFakeRuntime();
+			setFakeRuntime();
 
 			await render('Hello World!', { width: 800 }).asPng();
 
-			expect(createResvg).toHaveBeenCalledWith(svg, {
+			expect(raster.render).toHaveBeenCalledWith(svg, {
 				fitTo: { mode: 'width', value: 800 },
 			});
 		});
 
-		it('should use `resvgOptions.fitTo` if set', async () => {
-			const { createResvg } = setFakeRuntime();
+		it('should pass `rasterOptions`', async () => {
+			setFakeRuntime();
 
 			await render('Hello World!', {
-				resvgOptions: { fitTo: { mode: 'width', value: 600 } },
+				rasterOptions: {
+					fitTo: { mode: 'width', value: 600 },
+					background: 'white',
+					compression: 'best',
+				},
 			}).asPng();
 
-			expect(createResvg).toHaveBeenCalledWith(svg, {
+			expect(raster.render).toHaveBeenCalledWith(svg, {
 				fitTo: { mode: 'width', value: 600 },
+				background: 'white',
+				compression: 'best',
 			});
-		});
-
-		it('should free rust memory if rendering fails', async () => {
-			const { resvgFree, renderedImageFree } = setFakeRuntime({
-				render: () => {
-					throw new Error('render failed');
-				},
-			});
-
-			await expect(render('Hello World!').asPng()).rejects.toThrow(
-				'render failed',
-			);
-			expect(resvgFree).toHaveBeenCalledOnce();
-			expect(renderedImageFree).not.toHaveBeenCalled();
-		});
-
-		it('should free rust memory if encoding to png fails', async () => {
-			const { resvgFree, renderedImageFree } = setFakeRuntime({
-				asPng: () => {
-					throw new Error('encoding failed');
-				},
-			});
-
-			await expect(render('Hello World!').asPng()).rejects.toThrow(
-				'encoding failed',
-			);
-			expect(resvgFree).toHaveBeenCalledOnce();
-			expect(renderedImageFree).toHaveBeenCalledOnce();
 		});
 	});
 });

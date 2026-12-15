@@ -25,8 +25,8 @@ export {
 	type Font,
 	type PngResult,
 	type RenderOptions,
+	type RenderRasterOptions,
 	type RenderResult,
-	type RenderResvgOptions,
 	type RenderSatoriOptions,
 	render,
 	type SvgResult,
@@ -36,7 +36,6 @@ export {
 	type ImageResponseAsyncOptions,
 	type ImageResponseOptions,
 } from './response';
-export type { ResvgRenderOptions } from './resvg';
 export type {
 	FontStyle,
 	FontWeight,

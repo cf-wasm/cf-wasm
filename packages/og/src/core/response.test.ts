@@ -39,13 +39,24 @@ describe('new ImageResponse', () => {
 	it('should not include the pixels', async () => {
 		mockRender('png');
 
-		const response = new ImageResponse(null);
+		const response = new ImageResponse(null, {
+			rasterOptions: { compression: 'best' },
+		});
 		await response.text();
 
 		expect(render).toHaveBeenCalledWith(
 			null,
-			expect.objectContaining({ includePixels: false }),
+			expect.objectContaining({
+				rasterOptions: { compression: 'best', includePixels: false },
+			}),
 		);
+	});
+
+	it('should not accept `rasterOptions.includePixels`', () => {
+		mockRender('png');
+
+		// @ts-expect-error the pixels are not needed for a response
+		new ImageResponse(null, { rasterOptions: { includePixels: true } });
 	});
 
 	it('should call `onError` when the image could not be rendered', async () => {

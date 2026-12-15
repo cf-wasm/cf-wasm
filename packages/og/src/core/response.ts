@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type RenderOptions, render } from './render';
+import { type RenderOptions, type RenderRasterOptions, render } from './render';
 import type { VNode } from './satori';
 import type { MayBePromise, OnlyProps } from './types';
 
@@ -55,7 +55,7 @@ export function renderAsResponse(
 		// The pixels are not needed for a response
 		const renderer = render(element, {
 			...renderOptions,
-			includePixels: false,
+			rasterOptions: { ...renderOptions?.rasterOptions, includePixels: false },
 		});
 		const { image } = isSvg ? await renderer.asSvg() : await renderer.asPng();
 		return image;
@@ -103,7 +103,10 @@ export function renderAsResponse(
 }
 
 /** The {@link RenderOptions} for a response, which never includes the pixels */
-type ImageResponseRenderOptions = Omit<RenderOptions, 'includePixels'>;
+interface ImageResponseRenderOptions
+	extends Omit<RenderOptions, 'rasterOptions'> {
+	rasterOptions?: Omit<RenderRasterOptions, 'includePixels'>;
+}
 
 /** An interface representing options for `ImageResponse.async` */
 export interface ImageResponseAsyncOptions

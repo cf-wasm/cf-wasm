@@ -51,6 +51,8 @@ export interface BuildWasmPackOptions {
 	 * @default false
 	 */
 	force?: boolean;
+	/** Environment variables for `wasm-pack`, added to the current ones, i.e. `RUSTFLAGS` */
+	env?: Record<string, string>;
 }
 
 /**
@@ -63,6 +65,7 @@ export async function buildWasmPack({
 	crateDir,
 	outDir,
 	force = false,
+	env,
 }: BuildWasmPackOptions): Promise<boolean> {
 	const scriptPath = path.join(outDir, `${name}.js`);
 	const wasmPath = path.join(outDir, `${name}_bg.wasm`);
@@ -86,7 +89,7 @@ export async function buildWasmPack({
 			'web',
 			'--no-pack',
 		],
-		{ stdio: 'inherit' },
+		{ stdio: 'inherit', env: { ...process.env, ...env } },
 	);
 
 	await Promise.all(
