@@ -20,7 +20,7 @@ export {
 	type LoadGoogleFontOptions,
 	loadGoogleFont,
 } from './font';
-export type { FetchFunction, LoadOptions } from './load';
+export type { FetchFunction, FetchInit, LoadOptions } from './load';
 export {
 	type Font,
 	type PngResult,

@@ -6,10 +6,28 @@ import {
 import { FetchError } from './errors';
 import type { MayBePromise } from './types';
 
-/** Represents a function for making requests, like `fetch` */
+/** The options every request is made with, all of them always set */
+export interface FetchInit {
+	method: 'GET';
+	headers: Headers;
+	redirect: RequestRedirect;
+}
+
+/** The request options {@link loadAsset} supports, the rest are set by it */
+export interface LoadAssetInit {
+	headers?: HeadersInit;
+	/** @default 'follow' */
+	redirect?: RequestRedirect;
+}
+
+/**
+ * Represents a function for making requests, like `fetch`.
+ *
+ * It is always called with the url as a {@link URL} and a {@link FetchInit}.
+ */
 export type FetchFunction = (
-	input: RequestInfo | URL,
-	init?: RequestInit,
+	input: URL,
+	init: FetchInit,
 ) => MayBePromise<Response>;
 
 /** An interface representing options for loading assets (i.e. fonts and emojis) */
@@ -40,14 +58,14 @@ export interface LoadOptions {
  * Loads an asset, from cache if it is cached otherwise by making a request
  *
  * @param url The url of the asset
- * @param init The options for the request
+ * @param init The {@link LoadAssetInit} for the request
  * @param options The {@link LoadOptions}
  *
  * @returns A promise which resolves to the asset as {@link ArrayBuffer}
  */
 export async function loadAsset(
 	url: string,
-	init?: RequestInit,
+	init?: LoadAssetInit,
 	{ fetch: fetchFunction, cache, executionCtx }: LoadOptions = {},
 ): Promise<ArrayBuffer> {
 	const store = cache === false ? undefined : (cache ?? DEFAULT_CACHE_STORE);
@@ -70,9 +88,13 @@ export async function loadAsset(
 	let buffer: ArrayBuffer;
 
 	try {
-		const response = await (fetchFunction
-			? fetchFunction(url, init)
-			: fetch(url, init));
+		// Only the supported options are passed, so the request is always the same shape
+		const fetchInit: FetchInit = {
+			method: 'GET',
+			headers: new Headers(init?.headers),
+			redirect: init?.redirect ?? 'follow',
+		};
+		const response = await (fetchFunction ?? fetch)(new URL(url), fetchInit);
 
 		if (!response.ok) {
 			throw new FetchError(

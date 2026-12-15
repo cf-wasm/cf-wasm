@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadDynamicAsset, loadSatoriAsset } from './asset';
 import type { CacheStore } from './cache';
 import type { EmojiType } from './emoji';
+import type { FetchInit } from './load';
 import { ASSET_CACHE_MAP, EMOJI_CACHE_MAP, FONT_CACHE_MAP } from './maps';
 import type { Font } from './satori';
 import { createFetch } from './test-utils';
@@ -285,7 +286,7 @@ describe('loadDynamicAsset', () => {
 		const working = createAssetFetch();
 		let failing = true;
 		const options = {
-			fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+			fetch: (input: URL, init: FetchInit) =>
 				// Fail to load the font the first time
 				failing && String(input) === fontUrl
 					? new Response('Unavailable', { status: 503 })
