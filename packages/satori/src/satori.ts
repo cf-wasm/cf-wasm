@@ -1,15 +1,8 @@
-import { loadWasm } from '@cf-wasm/internals/load-wasm';
 import type { ReactNode } from 'react';
 import satoriWasm, { init, type SatoriOptions } from 'satori/standalone';
-import { initHarfbuzz } from './harfbuzz';
 
 export type InitInput =
-	| RequestInfo
-	| URL
-	| Response
-	| BufferSource
-	| Buffer
-	| WebAssembly.Module;
+	RequestInfo | URL | Response | BufferSource | Buffer | WebAssembly.Module;
 
 export interface VNode {
 	type: string;
@@ -20,41 +13,21 @@ export interface VNode {
 	};
 }
 
-/** Initializes satori asynchronously */
-export function initSatori({
-	layout,
-	harfbuzz,
-	trampolines,
-}: {
-	layout: InitInput | Promise<InitInput>;
-	harfbuzz: InitInput | Promise<InitInput>;
-	/**
-	 * The precompiled `trampolines.wasm`, which harfbuzz needs to wrap JS callbacks
-	 * without compiling wasm at runtime. Required on Cloudflare Workers, where
-	 * compiling wasm inside a request isn't allowed.
-	 */
-	trampolines?: WebAssembly.Module | Promise<WebAssembly.Module>;
-}): Promise<void> {
+/** Initializes satori asynchronously, i.e. with the module or the url of `layout.wasm` */
+export function initSatori(
+	input: InitInput | Promise<InitInput>,
+): Promise<void> {
 	if (initSatori.initialized) {
 		throw new Error(
 			'(@cf-wasm/satori): Function already called. The `initSatori()` function can be used only once.',
 		);
 	}
-	if (!layout) {
-		throw new Error('(@cf-wasm/satori): Option `layout` is not valid.');
-	}
-	if (!harfbuzz) {
-		throw new Error('(@cf-wasm/satori): Option `harfbuzz` is not valid.');
+	if (!input) {
+		throw new Error('(@cf-wasm/satori): Argument `input` is not valid.');
 	}
 	initSatori.initialized = true;
 	initSatori.promise = (async () => {
-		await Promise.all([
-			init(await layout),
-			initHarfbuzz(
-				async (imports) => loadWasm(await harfbuzz, imports),
-				await trampolines,
-			),
-		]);
+		await init(await input);
 		initSatori.ready = true;
 	})();
 	return initSatori.promise;
