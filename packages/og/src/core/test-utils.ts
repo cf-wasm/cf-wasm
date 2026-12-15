@@ -1,10 +1,10 @@
 import type { CacheStore } from './cache';
-import type { FetchFunction } from './load';
+import type { FetchFunction, FetchInit } from './load';
 
 /** A request recorded by the fetch function created using {@link createFetch} */
 export interface RecordedRequest {
 	url: string;
-	init: RequestInit | undefined;
+	init: FetchInit;
 }
 
 /**

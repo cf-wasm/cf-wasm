@@ -13,12 +13,52 @@ afterEach(() => {
 describe('loadAsset', () => {
 	it('should fetch the asset using the provided fetch', async () => {
 		const { requests, fetch } = createFetch(() => new Response('asset'));
-		const init = { headers: { 'User-Agent': 'test' } };
-
-		const buffer = await loadAsset(url, init, { fetch, cache: false });
+		const buffer = await loadAsset(
+			url,
+			{ headers: { 'User-Agent': 'test' } },
+			{ fetch, cache: false },
+		);
 
 		expect(decode(buffer)).equals('asset');
-		expect(requests).toEqual([{ url, init }]);
+		expect(requests).toEqual([
+			{
+				url,
+				init: {
+					method: 'GET',
+					headers: new Headers({ 'User-Agent': 'test' }),
+					redirect: 'follow',
+				},
+			},
+		]);
+	});
+
+	it('should call the fetch with a `URL` and the same options without headers', async () => {
+		const fetch = vi.fn(async () => new Response('asset'));
+
+		await loadAsset(url, undefined, { fetch, cache: false });
+
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(new URL(url), {
+			method: 'GET',
+			headers: new Headers(),
+			redirect: 'follow',
+		});
+	});
+
+	it('should pass only the supported options', async () => {
+		const fetch = vi.fn(async () => new Response('asset'));
+
+		await loadAsset(
+			url,
+			// @ts-expect-error only `headers` and `redirect` are supported
+			{ redirect: 'error', method: 'POST', body: 'x', cache: 'no-store' },
+			{ fetch, cache: false },
+		);
+
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(new URL(url), {
+			method: 'GET',
+			headers: new Headers(),
+			redirect: 'error',
+		});
 	});
 
 	it('should use the global fetch by default', async () => {
@@ -28,7 +68,11 @@ describe('loadAsset', () => {
 		const buffer = await loadAsset(url, undefined, { cache: false });
 
 		expect(decode(buffer)).equals('asset');
-		expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, undefined);
+		expect(fetchMock).toHaveBeenCalledExactlyOnceWith(new URL(url), {
+			method: 'GET',
+			headers: new Headers(),
+			redirect: 'follow',
+		});
 	});
 
 	it('should return the asset from cache without fetching', async () => {
